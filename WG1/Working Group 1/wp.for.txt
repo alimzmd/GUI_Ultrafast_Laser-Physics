@@ -1,0 +1,502 @@
+C       PROGRAM IODINE.FOR
+C
+C       This program calculates quantum beats for iodine pump-probe spectra.
+C       The program assumes formation of a wavepacket in the B-state at a
+C       wavelength of WAVEB nm, with Gaussian bandwidth of BANDB cm-1.
+C       At a variable time delay the molecule is ionized with a two-photon
+C       probe at a wavelength of WAVEI nm (Gaussian bandwidth BANDI cm-1).
+C       The pump-probe spectrum is calculated up to a time delay of TMAX fsec,
+C       in NSTEP steps. The temporal bandwidth of the pump-probe beats is
+C       convoluted with a Gaussian with a 1e-2 halfwidth of TEMP fsec.
+C       For the calculation of vibrational wavefunctions in the B-state and
+C       the ion, the program uses the algorithm of Cooley (Math.
+C       Computation XV, 363 (1961).
+C
+C
+        REAL*8 RMIN,RMAX,EPS,MURED,H,UMINLO,R,ULO,RELO,KFORLO,PSL,EL,
+     *     UMINUP,UUP,REUP,KFORUP,PSU,EU,FCF,TELO,TEUP,DUMMY,OMEUUP,
+     *     OMEULO,E,DISSB,ALPHAB,REB,TEB,DISSI,ALPHAI,REI,TEI,
+     *     BANDB,WAVEB,FREQB,POPB,COEF,BANDI,WAVEI,FREQI,PMAX,PREF,OM,
+     *     TMAX,TSTEP,TIME,BEAT1,BEAT2,BEAT,CONV,BCONV,BEATMAX,WAVMAT,
+     *     RWAV,IWAV,TWODMAT,OUT
+	REAL*8 DAT,SPECR,SPECI
+        INTEGER*4 TERM,TERM2,ITMAX,VMU,STEP,I,J,K,VIB,JMIN,JMAX,
+     *     N,VML,IMIN,IMAX,IPEAK,NSTEP
+        DIMENSION R(0:1001),ULO(0:1001),PSL(1:40,0:1001),EL(40),
+     *     UUP(0:1001),PSU(1:40,0:1001),EU(40),FCF(1:40,1:40),
+     *     POPB(40),COEF(40),PREF(40),OM(40),BEAT(-30:12030),
+     *     CONV(-30:30),RWAV(0:1001),IWAV(0:1001),
+     *     WAVMAT(0:1001,-30:12030),OUT(1:8192)
+	DIMENSION DAT(16384),SPECR(1:8192),SPECI(1:8192)
+        OPEN(UNIT=3,FILE='INFORM1.DAT',STATUS='UNKNOWN')
+        OPEN(UNIT=4,FILE='WAVE.DAT',STATUS='UNKNOWN')
+	OPEN(UNIT=7,FILE='WAVMAT.DAT',STATUS='UNKNOWN')
+	OPEN(UNIT=8,FILE='FFT.DAT',STATUS='UNKNOWN')
+C
+C       INITIALIZATION
+C       **************
+C
+        TERM=0
+C
+C       PARAMETERS FOR THE EVALUTION OF BOUND STATE WAVE FUNCTIONS        
+C       **********************************************************
+C       
+C       RMIN and RMAX define the interval (Angstroem) over which the 
+C       integration is carried out. The vibrational wavefunctions are 
+C       calculated at N points (H Angstroems per point), until the 
+C       energy converges to EPS cm-1. A maximum of ITMAX iterations is 
+C       allowed for convergence. VML vibrational wavefunctions in the
+C       lower state and VML vibrational wavefunctions in the upper state
+C       are calculated.
+C
+        RMIN=2.0
+        RMAX=7.0
+        N=1000
+        EPS=0.005
+        ITMAX=50
+        VMU=25
+        VML=25
+        STEP=1
+        MURED=126.9044/2.
+        H=(RMAX-RMIN)/(N+1)     
+        UMINUP=10**10
+        UMINLO=10**10
+C
+C       The shape of the B- and ionic-state potential is taken to be
+C       a Morse potential.
+C
+C                               B state         ion
+C       Dissociation energy     4381.5 cm-1     11210.5 (1.39 eV)
+C       Vibrational frequency   125.697         227
+C       Equilibrium distance    3.0247          2.591
+C       Alpha                   1.8431          2.0808
+C       Te                      15769.01        75097.87
+C
+        DISSB=4381.5
+        ALPHAB=1.8431
+        REB=3.0247
+        TEB=15769.01       
+        DISSI=11210.5
+        ALPHAI=2.0808
+        REI=2.591
+        TEI=75097.87
+C
+C       PARAMETERS DESCRIBING THE EXCITATION LASERS
+C       *******************************************
+C
+C       The B-state is populated through a one-photon process at WAVEB nm,
+C       with a laser with a bandwidth of BANDB cm-1. The ionic state is
+C       excited through a two-photon process with a laser tuned at WAVEI
+C       nm, and a two-photon bandwidth of BANDI cm-1. The beat pattern is
+C       evaluated out to TMAX fsec, in NSTEP steps. The temporal 
+C       laser convolution (1/e) is TEMP fsec.
+C
+        BANDB=500.
+        WAVEB=581.
+        FREQB=1.0E7/WAVEB
+        BANDI=500.
+        WAVEI=345.
+        FREQI=2.0E7/WAVEI
+        TMAX=60000.
+        NSTEP=10000
+        TEMP=100.
+	RNSTEP=NSTEP
+	IFOUR=log(RNSTEP)/log(2.)
+	NFOUR=2**IFOUR
+	WRITE(6,*)NFOUR
+	IF(NFOUR.NE.8192)STOP
+
+C       CALCULATION OF BOUND STATE WAVE FUNCTIONS PSL(I,J) AND PSU(I,J)
+C       ***************************************************************
+C
+        DO 30 I=0,N+1,1
+        R(I)=RMIN+I*H
+        DUMMY=EXP(-ALPHAB*(R(I)-REB)) 
+        ULO(I)=TEB+DISSB*(1-DUMMY)**2
+        DUMMY=EXP(-ALPHAI*(R(I)-REI))
+        UUP(I)=TEI+DISSI*(1-DUMMY)**2
+C
+        IF(ULO(I).GT.UMINLO) GOTO 20
+        UMINLO=ULO(I)
+        RELO=R(I)
+20      CONTINUE
+        IF(UUP(I).GT.UMINUP) GOTO 25
+        UMINUP=UUP(I)
+        REUP=R(I)
+25      CONTINUE
+30      CONTINUE
+        OMEULO=150.
+        OMEUUP=200.
+        E=UMINLO+OMEULO/2.
+        CALL BWAVE(1,DUMMY,VML,STEP,ULO,R,N,E,OMEULO,MURED,EPS,
+     *     ITMAX,VIB,EL,PSL,TERM2)
+        E=UMINUP+OMEUUP/2.
+        CALL BWAVE(1,DUMMY,VMU,STEP,UUP,R,N,E,OMEUUP,MURED,EPS,
+     *     ITMAX,VIB,EU,PSU,TERM2)
+C
+C       CALCULATION OF FRANCK-CONDON FACTORS                                     
+C       ************************************
+C
+        DO 80 I=1,VML
+        DO 70 J=1,VMU
+        FCF(I,J)=0.
+        DO 60 K=0,N+1,1 
+        FCF(I,J)=FCF(I,J)+PSL(I,K)*PSU(J,K)
+60      CONTINUE
+C        IF(J.NE.1)FCF(I,J)=0.
+70      CONTINUE
+80      CONTINUE
+C
+C	
+C       CALCULATION OF THE OPTICALLY PREPARED B-STATE POPULATION
+C       ********************************************************
+C
+        DO 90 I=1,VML
+        POPB(I)=FCF(I,1)*EXP(-((EL(I)-FREQB)**2/BANDB**2))
+cc	write(6,*)i,popb(i)
+90      CONTINUE
+C
+C       CALCULATION OF THE OPTICALLY PREPARED IONIC STATE POPULATION        
+C       ************************************************************
+C
+C       The coefficients COEF(I) calculated the relative contributions
+C       of vibrational states in the B-state based on their overlap
+C       with the ionic state. This is achieved by decomposing the ionic
+C       states that are energetically accessible, according to their
+C       Franck-Condon Factors. A Gaussian profile is assumed for the
+C       two-photon excitation.
+C
+        DO 100 I=1,VML
+        COEF(I)=0.
+        DO 95 J=1,VMU
+        COEF(I)=COEF(I)+FCF(I,J)*EXP(-((EU(J)-FREQI-EL(I))**2/BANDI**2))
+C       IF(FREQI+EL(I).GT.EU(J))COEF(I)=COEF(I)+FCF(I,J)
+C
+C       When COEF(I) is incremented by the FCF(I,J) without the wavelength
+C       dependence of the probe laser (subject to energy conservation), 
+C       then the calculation approximates a continuum version of the problem.
+C
+95      CONTINUE
+100     CONTINUE
+C
+C       TRUNCATE VIBRATIONAL STATES IN B-STATE THAT DO NOT CONTRIBUTE
+C       *************************************************************
+C
+C       In the overlap integral superposition, individual vibrational
+C       states in the B-state are weighted in according to their 
+C       preparation POPB(I) and their overlap with the ionic states
+C       COEF(I). In the evaluation of the beat-pattern only states with
+C       at least 1 % of the maximum contribution are maintained. OM(I)
+C       is the frequency change per fsec relative to the lowest vibrational
+C       level which contributes.
+C
+        WRITE(3,93)
+93      FORMAT(/,' CONTRIBUTION FROM THE B-STATE ',//,
+     *     '  I       E(I)       POPB(I)       COEF(I)      PREF(I)',//)
+C
+        PMAX=0.
+        DO 110 I=1,VML
+        PREF(I)=COEF(I)*POPB(I)
+        WRITE(3,94)I,EL(I),POPB(I),COEF(I),PREF(I)
+94      FORMAT(I5,4F12.5)        
+        IF(ABS(PREF(I)).GT.PMAX)IPEAK=I
+        IF(ABS(PREF(I)).GT.PMAX)PMAX=ABS(PREF(I))
+110     CONTINUE
+        IMIN=1             
+        IMAX=VMU   
+        DO 120 I=1,IPEAK
+        IF(ABS(PREF(I)).LT.(PMAX/1000000.).AND.IMIN.EQ.(I-1))IMIN=I
+120     CONTINUE
+        DO 125 I=VML,IPEAK,-1
+        IF(ABS(PREF(I)).LT.(PMAX/1000000.).AND.IMAX.EQ.(I+1))IMAX=I
+125     CONTINUE
+cc        WRITE(6,126)IMIN,IMAX
+126     FORMAT(' IMIN= ',I5,' IMAX= ',I5)
+        DO 130 I=IMIN,IMAX
+        OM(I)=8*ATAN(1.)*3.E-5*(EL(I)-EL(IMIN))
+130     CONTINUE
+C
+C       CALCULATION OF THE BEAT PATTERN
+C       *******************************
+C       
+        TSTEP=TMAX/NSTEP
+        BEATMAX=0.
+        DO 140 J=0,NSTEP
+        TIME=J*TSTEP
+        do 143 k=0,n+1,1
+	rwav(k)=0.
+        iwav(k)=0
+143	continue
+        DO 142 I=1,VML
+	 do 141 K=0,N+1,1 
+        rwav(k)=rwav(k)+PSL(I,K)*POPB(I)*cos(om(i)*time)
+        iwav(k)=iwav(k)+psl(i,k)*popb(i)*sin(om(i)*time)
+c	write(6,*)i,k,rwav(k),iwav(k)
+141	continue
+142	continue
+c	do 144 k=0,n+1
+c	wavmat(k,j)=rwav(k)**2+iwav(k)**2
+c144	continue
+1144	format(1002e14.5)
+c	write(7,1144)(wavmat(k,j),k=0,n+1)
+c
+        BEAT1=0.
+        BEAT2=0.
+        DO 145 I=IMIN,IMAX
+        BEAT1=BEAT1+PREF(I)*COS(OM(I)*TIME)
+        BEAT2=BEAT2+PREF(I)*SIN(OM(I)*TIME)
+145     CONTINUE
+        BEAT(J)=BEAT1**2+BEAT2**2
+        IF(BEAT(J).GT.BEATMAX)BEATMAX=BEAT(J)
+C       WRITE(6,150)TIME,BEAT(J)
+C       WRITE(4,150)TIME,BEAT(J)
+140     CONTINUE
+150     FORMAT(F10.2,E14.7)
+C
+C       CONVOLUTION OF LASER PULSE DURATION
+C       ***********************************
+C
+        DO 160 I=-30,30,1
+        CONV(I)=EXP(-(I*TSTEP/TEMP)**2)
+160     CONTINUE
+        DO 161 I=-30,0,1
+        BEAT(J)=0.
+161     CONTINUE
+        DO 162 I=NSTEP+1,NSTEP+30
+        BEAT(J)=0.
+162     CONTINUE
+C
+        DO 180 J=0,NSTEP
+        BCONV=0.
+        DO 170 I=-30,30,1
+        BCONV=BCONV+BEAT(I+J)*CONV(I)
+170     CONTINUE
+        WRITE(4,150)TSTEP*J,BCONV/BEATMAX
+180     CONTINUE
+C
+        do 350 I=1,NFOUR
+        dat(2*I-1)=beat(I)*(1.-cos(2.*3.1415*i/(NFOUR-1)))
+        dat(2*I)=0.
+350     continue
+        call four1(dat,nfour,1)
+        do 360 I=0,NFOUR/2-2
+        SPECR(I)=dat(2*I+1)
+	SPECI(I)=dat(2*I+2)
+C	WRITE(8,361)
+	OUT(I)=SQRT(SPECR(I)**2+SPECI(I)**2)
+C	Frequency = 1./NFOUR/3.e-5/TSTEP*I
+360     continue
+361	format(300e14.5)
+500	CONTINUE
+C	
+	DO 600 I=1,NFOUR
+	WRITE(8,361)1./NFOUR/3.e-5/TSTEP*I,OUT(I)
+600	CONTINUE
+C
+
+        STOP ' '
+        END
+C
+C
+C
+C
+C
+        SUBROUTINE BWAVE(MODE,EMAX,VMU,STEP,U,R,N,E,OMEU,MURED,EPS,
+     *       ITMAX,VIBC,EU,PSI,TERM)
+C       ******************************************************************
+C
+        REAL*8 FAC,MURED,U,E,H,R,Y,SUM,DE,EPS,EU,OMEU,EMAX,PSI
+        INTEGER*4 VIB,VIBC,STEP,IT,JMIN,JMAX,N,M,NO,INO,MODE,VMU,
+     *       ITMAX,TERM,J,JINV
+        DIMENSION U(0:1001),R(0:1001),Y(0:1001),EU(40),PSI(1:40,0:1001)
+C
+C       INITIALIZATION
+C       **************
+C
+        IF(TERM.EQ.1) WRITE(3,2)
+2       FORMAT(' *** CALCULATION OF BOUND WAVE FUNCTIONS *** ',/)
+        FAC=MURED/16.86
+        VIB=0
+        VIBC=0
+        IT=0
+        H=R(2)-R(1)
+5       IF(TERM.EQ.1) WRITE(3,8)E
+8       FORMAT(/,' TRIAL ENERGY VALUE= ',E14.7,//,
+     *     '  IT    M        R(M)              E         DE    ')
+C
+25      JMIN=1
+        JMAX=N+1
+        DO 10 J=1,N-24,1
+        IF(JMIN.EQ.1.AND.U(J+25).LE.E) JMIN=J
+10      CONTINUE
+        DO 20 JINV=26,N+1,1
+        J=N+27-JINV
+        IF(JMAX.EQ.N+1.AND.U(J-25).LE.E) JMAX=J
+20      CONTINUE
+C
+        Y(JMIN)=0
+        Y(JMIN+1)=(1-FAC*H*H*(U(JMIN+1)-E))
+        Y(JMAX)=(1-FAC*H*H*(U(JMAX)-E))
+        Y(JMAX-1)=(1-FAC*H*H*(U(JMAX-1)-E))*EXP(SQRT(FAC)*
+     *       (R(JMAX)*SQRT(U(JMAX)-E)-R(JMAX-1)*SQRT(U(JMAX-1)-E)))
+C
+C       INWARD INTEGRATION
+C       ******************
+C
+        M=0
+        Y(JMAX-2)=H*H*Y(JMAX-1)*(1/H/H+FAC*(U(JMAX-1)-E)/
+     *       (1-FAC*H*H*(U(JMAX-1)-E)/12))
+C
+        DO 40 JINV=JMIN+1,JMAX-3,1
+        J=JMIN+JMAX-2-JINV
+        IF(M.NE.0) GOTO 40
+        Y(J)=Y(J+1)*(2+FAC*H*H*(U(J+1)-E)/
+     *       (1-FAC*H*H*(U(J+1)-E)/12))-Y(J+2)
+        IF(ABS(Y(J)).LE.ABS(Y(J+1))) M=J
+40      CONTINUE
+C
+        IF(Y(M).EQ.0) M=M+1
+        DO 50 JINV=M,JMAX,1
+        J=M+JMAX-JINV
+        Y(J)=Y(J)/Y(M)
+50      CONTINUE
+C
+C       OUTWARD INTEGRATION
+C       *******************
+C
+        DO 60 J=JMIN+2,M,1
+        Y(J)=Y(J-1)*(2+FAC*H*H*(U(J-1)-E)/
+     *       (1-FAC*H*H*(U(J-1)-E)/12))-Y(J-2)
+60      CONTINUE
+C
+        DO 70 J=JMIN+1,M,1
+        Y(J)=Y(J)/Y(M)
+70      CONTINUE
+C
+C       CALCULATION OF NEW ENERGY EIGENVALUE
+C       ************************************
+C
+        SUM=0
+        DO 80 J=JMIN+1,JMAX-1,1 
+        SUM=SUM+(Y(J)/(1-FAC*H*H*(U(J)-E)/12))**2
+80      CONTINUE
+        DE=((-Y(M-1)+2*Y(M)-Y(M+1))/H/H/FAC+U(M)-E)/SUM
+        E=E+DE
+        IT=IT+1
+        IF (TERM.EQ.1) WRITE(3,18) IT,M,R(M),E,DE
+18      FORMAT(' ',I3,'  ',I4,'  ',E14.7,'  ',E14.7,'  ',E14.7)
+C
+        IF(ABS(DE).GT.EPS) GOTO 130
+C
+C       DETERMINATION OF THE VIBRATIONAL QUANTUM NUMBER
+C       ***********************************************
+C
+        NO=0
+        INO=0
+        DO 90 I0=JMIN+1,JMAX
+        IF(ABS(Y(I0)).LE.ABS(Y(I0-1)).AND.INO.EQ.0) NO=NO+1
+        IF(ABS(Y(I0)).LE.ABS(Y(I0-1)).AND.INO.EQ.0) INO=1
+        IF(ABS(Y(I0)).GT.ABS(Y(I0-1)).AND.INO.EQ.1) INO=0
+90      CONTINUE
+        IF(TERM.EQ.1) WRITE(3,19) NO
+19      FORMAT(/,' STOPCRITERIUM REACHED, VIBR. QUANTUM NUMBER = ',I4,/)
+        IF(VMU.EQ.1) GOTO 95
+C
+        IF(NO.EQ.VIB+1) GOTO 95
+        IF(NO.GT.VIB+1.AND.VIB.GT.0) E=E+EU(VIBC)/2
+        IF(NO.GT.VIB+1.AND.VIB.EQ.0) E=E-OMEU/4
+        IF(NO.LT.VIB+1) E=E+OMEU
+        IF(E.GT.EMAX.AND.MODE.EQ.2) GOTO 140
+C
+C       NORMALIZATION AND STORAGE OF THE CALCULATED WAVE-FUNCTION
+C       *********************************************************
+C
+95      IF(VIBC.GT.0) OMEU=(E-EU(VIBC))/STEP
+        VIB=VIB+STEP
+        VIBC=VIBC+1
+        EU(VIBC)=E
+C
+        DO 125 I=1,200
+        IF(I.NE.VIBC) GOTO 125
+        DO 100 J=1,JMIN,1
+        PSI(I,J)=0.
+100     CONTINUE
+C
+        DO 110 J=JMIN+1,JMAX,1
+        PSI(I,J)=Y(J)/(1-FAC*H*H*(U(J)-E)/12)/SQRT(SUM)*SQRT((N+1)*H)
+110     CONTINUE
+C
+        DO 120 J=JMAX+1,N+1,1
+        PSI(I,J)=0.
+120     CONTINUE
+125     CONTINUE
+C
+        IF(VMU.EQ.1) GOTO 140
+        E=E+OMEU*STEP
+        IF(VIB.GE.VMU.AND.MODE.EQ.1) GOTO 140
+        IF(E.GT.EMAX.AND.MODE.EQ.2) GOTO 140
+C
+        IT=0
+        GOTO 5
+C
+130     IF(IT.LT.ITMAX) GOTO 25
+C
+140     RETURN
+        END
+c
+c
+      SUBROUTINE four1(data,nn,isign)
+      INTEGER isign,nn
+      REAL*8 data(2*nn)
+      INTEGER i,istep,j,m,mmax,n
+      REAL tempi,tempr
+      DOUBLE PRECISION theta,wi,wpi,wpr,wr,wtemp
+      n=2*nn
+      j=1
+      do 11 i=1,n,2
+        if(j.gt.i)then
+          tempr=data(j)
+          tempi=data(j+1)
+          data(j)=data(i)
+          data(j+1)=data(i+1)
+          data(i)=tempr
+          data(i+1)=tempi
+        endif
+        m=n/2
+1       if ((m.ge.2).and.(j.gt.m)) then
+          j=j-m
+          m=m/2
+        goto 1
+        endif
+        j=j+m
+11    continue
+      mmax=2
+2     if (n.gt.mmax) then
+        istep=2*mmax
+        theta=6.28318530717959d0/(isign*mmax)
+        wpr=-2.d0*sin(0.5d0*theta)**2
+        wpi=sin(theta)
+        wr=1.d0
+        wi=0.d0
+        do 13 m=1,mmax,2
+          do 12 i=m,n,istep
+            j=i+mmax
+            tempr=sngl(wr)*data(j)-sngl(wi)*data(j+1)
+            tempi=sngl(wr)*data(j+1)+sngl(wi)*data(j)
+            data(j)=data(i)-tempr
+            data(j+1)=data(i+1)-tempi
+            data(i)=data(i)+tempr
+            data(i+1)=data(i+1)+tempi
+12        continue
+          wtemp=wr
+          wr=wr*wpr-wi*wpi+wr
+          wi=wi*wpr+wtemp*wpi+wi
+13      continue
+        mmax=istep
+      goto 2
+      endif
+      return
+      END
+C  (C) Copr. 1986-92 Numerical Recipes Software v1]3"iA#.
+c
+c

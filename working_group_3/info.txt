@@ -1,0 +1,160 @@
+========================================================
+  Working Group 3 — Strong-Field Ionization Simulator
+  Ultrafast Laser Science Course
+========================================================
+
+QUICK START
+-----------
+1. Double-click  requirements.bat  to install dependencies (first time only).
+2. Double-click  run.bat  to launch the GUI.
+
+   run.bat will also auto-detect missing packages and call
+   requirements.bat for you if needed.
+
+   Requires: Python 3 (from python.org, with "Add to PATH" checked).
+
+
+DIRECTORY STRUCTURE
+-------------------
+working_group_3/
+|
++-- run.bat              <- Launch the GUI (double-click this)
++-- requirements.bat     <- Check & install dependencies (run once)
++-- info.txt             <- This file
+|
++-- app/
+|   +-- gui.py           <- Main PyQt6 application (all GUI code)
+|
++-- fortran/
+|   +-- tdse1d.for       <- 1D TDSE propagation (Crank-Nicolson)
+|   +-- sfa1.for         <- SFA momentum map (saddle-point method)
+|   +-- sfa2.for         <- SFA classical trajectories
+|
++-- output/              <- Latest simulation outputs
+|   +-- energy.dat       <- TDSE: energy and norm vs. time
+|   +-- wavefunction.dat <- TDSE: full wavefunction evolution (~22 MB)
+|   +-- laser.dat        <- TDSE: laser field E(t)
+|   +-- pic.dat          <- SFA1: 2D momentum probability map
+|   +-- central.dat      <- SFA1: on-axis momentum slice (pr = 0)
+|   +-- trajectory1.dat  <- SFA2: quantum path 1 (short)
+|   +-- trajectory2.dat  <- SFA2: quantum path 2 (long)
+|   +-- runs/            <- Timestamped run archive (see below)
+|       +-- tdse_2026-03-04_14-30-22/
+|       |   +-- params.json, energy.dat, laser.dat, wavefunction.dat
+|       +-- sfa1_2026-03-04_14-31-05/
+|       |   +-- params.json, pic.dat, central.dat
+|       +-- sfa2_2026-03-04_14-32-10/
+|           +-- params.json, trajectory1.dat, trajectory2.dat
+|
++-- docs/
+|   +-- Manual for working group 3.pdf    <- Assignment & theory
+|   +-- Modern Methods Experimental Physics...pdf
+|
++-- input.dat            <- TDSE input parameters (written by GUI)
++-- input_sfa.dat        <- SFA input parameters  (written by GUI)
+    (These stay in the root because the Fortran programs read
+     them from the current working directory.)
+
+
+RUN HISTORY
+-----------
+Every simulation run is automatically saved to a timestamped folder:
+  output/runs/{type}_{YYYY-MM-DD}_{HH-MM-SS}/
+
+Each folder contains:
+  - All output .dat files from that run type
+  - params.json  -- a snapshot of all parameter values used
+
+The latest run is also copied to output/ root for backward
+compatibility with the "Load Output" buttons.
+
+To view a previous run without re-running the simulation:
+  Click "Load Run..." in the left sidebar.
+  The folder picker defaults to output/runs/.
+  The GUI auto-detects the run type by checking which .dat files
+  exist in the selected folder.
+
+
+HOW THE GUI WORKS
+-----------------
+The GUI has seven main tabs:
+
+  [Laser Field]   -- Laser field E(t) and envelope used in TDSE
+
+  [TDSE]          -- 1D time-dependent Schrodinger equation
+                    Sub-tabs: Wavefunction heatmap, Energy & Norm,
+                              Momentum Spectrum, Advanced diagnostics
+
+  [SFA Map]       -- Strong-field approximation: 2D momentum map
+                    Shows ATI interference pattern from two quantum paths
+
+  [Trajectories]  -- SFA classical electron trajectories
+                    Sub-tabs: Position & Momentum, Phase Space,
+                              3D Trajectory, Energy & Diagnostics
+
+  [Comparison]    -- TDSE vs SFA momentum spectrum overlay
+                    Both spectra normalized to peak = 1 for direct
+                    comparison. Use "Pin Current" to save a trace,
+                    then load a different run to compare visually.
+
+  [Info]          -- GUI usage guide, parameter reference, physics
+
+  [Log]           -- Compilation and execution log
+
+Left sidebar has three parameter panels (TDSE / SFA1 / SFA2).
+Set parameters, click "Run TDSE", "Run SFA1 (map)", or
+"Run SFA2 (traj.)" to compile and execute the Fortran code.
+Output is loaded automatically when the run finishes.
+The Run button turns orange when parameters change to signal
+that a re-run is needed.
+
+You can also:
+  "Load Output"   -- reload the latest run from output/
+  "Load Run..."   -- browse to any saved run folder and load it
+  "Pin Current"   -- save current spectra as overlay trace
+  "Clear Overlays"-- remove all pinned overlay traces
+
+
+COMPILER REQUIREMENT
+--------------------
+The Fortran compiler (g77.exe) must be installed at:
+  C:\MinGW\bin\g77.exe
+
+If it is not present, the "Run" buttons will fail with a
+compiler error. The Fortran Editor tab shows the full
+compile log. Pre-compiled output files in output/ can still
+be loaded and visualized without the compiler.
+
+
+PHYSICS SUMMARY
+---------------
+TDSE:
+  Solves i * d/dt |psi> = H |psi| on a 1D spatial grid.
+  Uses imaginary-time propagation to find the ground state,
+  then real-time Crank-Nicolson propagation under the laser.
+  Output: wavefunction evolution, energy, ionization probability.
+
+SFA (Strong-Field Approximation):
+  Treats ionization analytically via saddle-point equations.
+  SFA1 produces a 2D momentum probability map showing the
+  characteristic ATI ring structure and two-path interference fringes.
+  SFA2 traces the classical electron trajectories (short/long paths).
+  Key energy scales: Up = E^2 / (4 omega^2),  Ip = ionization potential
+  Cutoffs: direct electrons up to 2Up, rescattered up to 10Up.
+
+
+TROUBLESHOOTING
+---------------
+* GUI won't start:  Run requirements.bat first to install dependencies.
+    Or manually:  py -3 -m pip install pyqt6 matplotlib numpy
+
+* Compiler not found:  Install MinGW to C:\MinGW\ (ask your instructor
+  for the installer). Without the compiler you can still load and view
+  pre-existing output files from output/ using Load Output / Load Run.
+
+* wavefunction.dat takes a while to load:  Normal -- the file is ~22 MB.
+  Loading runs in the background; the button re-enables when done.
+
+* Parameter changes have no effect:  Click the "Run ..." button again
+  to recompile and run with the new parameters. The Run button turns
+  orange when parameters change as a reminder.

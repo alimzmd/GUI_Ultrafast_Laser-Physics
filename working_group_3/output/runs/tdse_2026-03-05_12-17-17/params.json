@@ -1,0 +1,17 @@
+{
+  "type": "tdse",
+  "timestamp": "2026-03-05_12-17-17",
+  "params": {
+    "dx": 0.2,
+    "dt": 0.05,
+    "xcap": 1500.0,
+    "etacap": 0.0005,
+    "asoft": 1.0,
+    "irelax": 1000.0,
+    "iloopmax": 40000.0,
+    "ncycles": 10.0,
+    "omega": 0.057,
+    "peakfield": 0.057,
+    "delay": 100.0
+  }
+}

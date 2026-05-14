@@ -1,0 +1,11 @@
+0.2		% dx (a.u.)
+0.05		% dt (a.u.)
+1449.0		% starting point of absorbing boundary
+4.7e-04		% etacap
+1.0		% softcore Coulomb parameter
+972		% number of steps in relaxation
+8761		% number of steps in propagation
+26		% number of cycles in laser pulse
+0.057		% central frequency of laser pulse (a.u.)
+0.1133		% peak electric field strength (a.u.)
+51.5		% delay of the laser pulse

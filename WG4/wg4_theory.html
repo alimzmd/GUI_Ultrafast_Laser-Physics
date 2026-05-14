@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WG4 Theory | H2+ Wavepacket Physics</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<style>
+/* ===== BASE (cep.html style) ===== */
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:'Segoe UI',Arial,sans-serif; background:#090910; color:#dde; line-height:1.75; overflow:hidden; }
+p { color:#aab; font-size:0.95em; margin-bottom:10px; }
+strong { color:#c0d8ff; }
+
+/* ===== TOP NAV ===== */
+#topnav {
+  position:fixed; top:0; left:0; right:0; z-index:300;
+  height:48px; background:#07091a; border-bottom:1px solid #1a1a3a;
+  display:flex; align-items:center; gap:10px; padding:0 14px;
+}
+.nav-btn {
+  background:#1a2a4a; color:#7eb8f7; border:1px solid #2a3a6a;
+  border-radius:5px; padding:5px 18px; cursor:pointer; font-size:0.88em;
+  transition:background .15s;
+}
+.nav-btn:hover { background:#2a3a6a; }
+.nav-btn:disabled { opacity:0.3; cursor:default; }
+#btn-edit.edit-on { background:#2a4a1a; color:#a8d8a8; border-color:#4a8a4a; }
+body.edit-mode .slide * { outline:1px dashed #2a4a6a; outline-offset:2px; }
+body.edit-mode #edit-hint { display:block; }
+#nav-counter { color:#556; font-size:0.82em; white-space:nowrap; }
+#nav-title {
+  flex:1; color:#a8d8a8; font-size:0.9em; font-weight:600;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.progress-bar {
+  position:fixed; top:48px; left:0; right:0; height:2px;
+  background:#1a1a3a; z-index:299;
+}
+#progress-fill { height:100%; background:#7eb8f7; transition:width .25s; }
+
+/* ===== SIDEBAR ===== */
+#sidebar {
+  position:fixed; top:50px; left:0; bottom:0; width:218px;
+  background:#060810; border-right:1px solid #12122a;
+  overflow-y:auto; padding:8px 0; z-index:200;
+}
+#sidebar::-webkit-scrollbar { width:4px; }
+#sidebar::-webkit-scrollbar-thumb { background:#2a2a4a; border-radius:2px; }
+.ch-group {
+  font-size:0.68em; color:#334; text-transform:uppercase; letter-spacing:2px;
+  padding:14px 14px 4px; font-weight:700;
+}
+.ch-item {
+  display:flex; align-items:center; gap:8px;
+  padding:6px 14px; cursor:pointer; font-size:0.82em; color:#556;
+  transition:background .12s, color .12s; border-left:2px solid transparent;
+}
+.ch-item:hover { background:#0d0f20; color:#7eb8f7; }
+.ch-item.active { background:#0d1528; color:#a8d8a8; border-left-color:#a8d8a8; }
+.ch-num { font-size:0.75em; color:#334; min-width:20px; }
+
+/* ===== CONTENT ===== */
+#content {
+  position:fixed; top:50px; left:218px; right:0; bottom:0;
+  overflow-y:auto; padding:36px 48px 60px;
+}
+#content::-webkit-scrollbar { width:6px; }
+#content::-webkit-scrollbar-thumb { background:#2a2a4a; border-radius:3px; }
+.slide { display:none; max-width:900px; }
+.slide.active { display:block; }
+
+/* ===== SLIDE ELEMENTS (cep.html style) ===== */
+.slide-hero {
+  background:linear-gradient(135deg,#0a0a1e 0%,#0d1528 50%,#0a1a0a 100%);
+  border:1px solid #1a1a3a; border-radius:12px;
+  padding:40px 44px 36px; margin-bottom:28px;
+}
+.slide-hero h1 { font-size:2em; color:#7eb8f7; margin-bottom:8px; }
+.slide-hero .sub { color:#556; font-size:0.9em; max-width:640px; }
+.slide-hero .formula-hero {
+  background:#0a1020; border:1px solid #2a3a5a; border-radius:10px;
+  padding:14px 22px; margin-top:18px; display:inline-block; font-size:1.02em;
+}
+
+.sec-title {
+  font-size:1.25em; color:#a8d8a8;
+  border-left:4px solid #a8d8a8; padding-left:14px;
+  margin-bottom:5px;
+}
+.sec-num { color:#2a5a2a; font-size:0.78em; margin-right:6px; }
+.sec-sub { color:#556; font-size:0.84em; margin-bottom:18px; }
+
+.ccard {
+  background:#07091a; border-radius:12px; border:1px solid #181e3a;
+  overflow:hidden; margin-bottom:10px;
+}
+canvas { display:block; width:100%; }
+.ctrl {
+  display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+  padding:9px 16px; background:#05071a; border-top:1px solid #181e3a; font-size:0.82em;
+}
+.btn {
+  background:#1a2a4a; color:#7eb8f7; border:1px solid #2a3a6a;
+  border-radius:5px; padding:4px 15px; cursor:pointer; transition:background .15s;
+}
+.btn:hover { background:#2a3a6a; }
+.sl-wrap { display:flex; align-items:center; gap:8px; color:#556; }
+input[type=range] {
+  -webkit-appearance:none; height:4px; background:#1a2a4a;
+  border-radius:2px; outline:none; cursor:pointer; width:130px;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance:none; width:13px; height:13px;
+  background:#7eb8f7; border-radius:50%;
+}
+.val-badge {
+  background:#0f1e3a; color:#7eb8f7; border-radius:4px;
+  padding:2px 8px; font-family:monospace; font-size:0.88em;
+}
+.leg-bar {
+  display:flex; gap:16px; flex-wrap:wrap;
+  padding:7px 16px; background:#05071a; border-top:1px solid #181e3a; font-size:0.78em;
+}
+.leg { display:flex; align-items:center; gap:6px; color:#778; }
+.ld { width:22px; height:3px; border-radius:1px; }
+
+.explain {
+  background:#0a0d1e; border-left:3px solid #7eb8f7;
+  border-radius:0 8px 8px 0; padding:12px 18px; margin:10px 0 0;
+  color:#99a; font-size:0.88em; line-height:1.75;
+}
+.explain strong { color:#c0d8ff; }
+.explain .em { color:#a8d8a8; font-style:italic; }
+
+.kbox {
+  background:#0d1a0d; border:1px solid #2a5a2a; border-radius:8px;
+  padding:14px 18px; margin:14px 0; color:#c0e0c0; font-size:0.92em;
+}
+.kbox strong { color:#a8d8a8; }
+
+.eq {
+  background:#060d1e; border-left:3px solid #7eb8f7;
+  border-radius:5px; padding:12px 16px; margin:10px 0; overflow-x:auto; font-size:0.97em;
+}
+
+.two-col { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:12px 0; }
+.col { background:#0a0d1e; border-radius:8px; padding:14px 16px; border:1px solid #181e3a; }
+.col h4 { color:#f7c59f; font-size:0.92em; margin-bottom:8px; }
+.col p  { font-size:0.86em; }
+
+.tag-blue { display:inline-block; background:#0a1e3a; border:1px solid #2a3a6a; border-radius:4px; padding:1px 8px; font-size:0.78em; color:#7eb8f7; }
+.tag-grn  { display:inline-block; background:#0a1a0a; border:1px solid #2a5a2a; border-radius:4px; padding:1px 8px; font-size:0.78em; color:#a8d8a8; }
+.tag-org  { display:inline-block; background:#1a0e00; border:1px solid #5a3a0a; border-radius:4px; padding:1px 8px; font-size:0.78em; color:#f7c59f; }
+
+.ref-grid { display:flex; flex-direction:column; gap:10px; margin-top:8px; }
+.ref-item { display:grid; grid-template-columns:32px 1fr; gap:8px; font-size:0.87em; }
+.ref-num { color:#556; font-weight:700; padding-top:1px; }
+.ref-note { display:block; color:#556; font-size:0.82em; margin-top:3px; }
+
+table { width:100%; border-collapse:collapse; font-size:0.86em; margin:12px 0; }
+th { background:#0d1020; color:#a8d8a8; text-align:left; padding:7px 10px; border-bottom:1px solid #2a2a4a; }
+td { padding:6px 10px; border-bottom:1px solid #12122a; color:#99a; vertical-align:top; }
+td:first-child { color:#7eb8f7; font-family:monospace; white-space:nowrap; }
+code { font-family:monospace; background:#0d1020; padding:1px 6px; border-radius:3px; color:#a8d8a8; font-size:0.93em; }
+pre { background:#07091a; border:1px solid #181e3a; border-radius:8px; padding:16px; font-size:0.83em; color:#a8d8a8; overflow-x:auto; line-height:1.6; }
+
+.ref-img { max-width:100%; border-radius:8px; border:1px solid #181e3a; display:block; margin:12px auto; }
+
+/* ===== OPTION CARDS (slide 0) ===== */
+.opt-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin:16px 0 0; }
+.opt-card { background:#07091a; border-radius:10px; padding:16px 18px; border:1px solid #181e3a; border-top:3px solid; }
+.opt-card.c1 { border-top-color:#7eb8f7; }
+.opt-card.c2 { border-top-color:#a8d8a8; }
+.opt-card.c3 { border-top-color:#f7c59f; }
+.opt-card h3 { font-size:0.92em; margin-bottom:6px; }
+.opt-card .opt-tag { font-size:0.72em; border-radius:3px; padding:1px 8px; margin-bottom:8px; display:inline-block; font-weight:700; }
+.opt-card p { font-size:0.84em; margin-bottom:8px; }
+.gui-hint { font-size:0.75em; color:#556; font-family:monospace; background:#050710; padding:4px 9px; border-radius:4px; display:block; margin-top:6px; border-left:2px solid #2a2a4a; }
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<div id="topnav">
+  <button class="nav-btn" id="btn-prev" onclick="go(cur-1)">&#8592; Prev</button>
+  <button class="nav-btn" id="btn-next" onclick="go(cur+1)">Next &#8594;</button>
+  <span id="nav-counter"></span>
+  <span id="nav-title"></span>
+  <button class="nav-btn" id="btn-edit" onclick="toggleEdit()" style="margin-left:auto">Edit</button>
+  <span id="edit-hint" style="display:none;color:#a8d8a8;font-size:0.78em">Click any text to edit. Changes are lost on reload.</span>
+</div>
+<div class="progress-bar"><div id="progress-fill"></div></div>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div class="ch-group">Overview</div>
+  <div class="ch-item" onclick="go(0)"><span class="ch-num">00</span>Introduction</div>
+  <div class="ch-item" onclick="go(1)"><span class="ch-num">01</span>The H2+ Molecule</div>
+
+  <div class="ch-group">Electronic States</div>
+  <div class="ch-item" onclick="go(2)"><span class="ch-num">02</span>Gerade vs Ungerade</div>
+  <div class="ch-item" onclick="go(3)"><span class="ch-num">03</span>Gerade State</div>
+  <div class="ch-item" onclick="go(4)"><span class="ch-num">04</span>Ungerade State</div>
+
+  <div class="ch-group">Nuclear Dynamics</div>
+  <div class="ch-item" onclick="go(5)"><span class="ch-num">05</span>Potential Curves</div>
+  <div class="ch-item" onclick="go(6)"><span class="ch-num">06</span>Vibrational Levels</div>
+  <div class="ch-item" onclick="go(7)"><span class="ch-num">07</span>Franck-Condon</div>
+  <div class="ch-item" onclick="go(8)"><span class="ch-num">08</span>Wavepacket Motion</div>
+  <div class="ch-item" onclick="go(9)"><span class="ch-num">09</span>Dephasing and Revival</div>
+
+  <div class="ch-group">Laser Physics</div>
+  <div class="ch-item" onclick="go(10)"><span class="ch-num">10</span>Laser Coupling</div>
+  <div class="ch-item" onclick="go(11)"><span class="ch-num">11</span>Pulse Shape and CEP</div>
+
+  <div class="ch-group">Experiments</div>
+  <div class="ch-item" onclick="go(12)"><span class="ch-num">12</span>Option 1: Dissociation</div>
+  <div class="ch-item" onclick="go(13)"><span class="ch-num">13</span>Option 1: Spectrum</div>
+  <div class="ch-item" onclick="go(14)"><span class="ch-num">14</span>Option 2: Pump-Probe</div>
+  <div class="ch-item" onclick="go(15)"><span class="ch-num">15</span>Option 2: Fourier</div>
+  <div class="ch-item" onclick="go(16)"><span class="ch-num">16</span>Option 3: CEP Localization</div>
+  <div class="ch-item" onclick="go(17)"><span class="ch-num">17</span>Option 3: Asymmetry</div>
+
+  <div class="ch-group">The Code</div>
+  <div class="ch-item" onclick="go(18)"><span class="ch-num">18</span>Grid and Numerics</div>
+  <div class="ch-item" onclick="go(19)"><span class="ch-num">19</span>Input File</div>
+  <div class="ch-item" onclick="go(20)"><span class="ch-num">20</span>Output Files</div>
+
+  <div class="ch-group">Project Files</div>
+  <div class="ch-item" onclick="go(21)"><span class="ch-num">21</span>File Structure</div>
+
+  <div class="ch-group">Sources</div>
+  <div class="ch-item" onclick="go(22)"><span class="ch-num">22</span>References</div>
+</div>
+
+<!-- CONTENT -->
+<div id="content">
+
+<!-- ========================================================== SLIDE 0 -->
+<div class="slide active" data-title="Introduction">
+
+  <div style="display:grid;grid-template-columns:3fr 2fr;gap:16px;margin-bottom:14px;align-items:start">
+    <div class="slide-hero" style="margin-bottom:0">
+      <div style="font-size:0.75em;color:#3a5a3a;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px">WG4 | Ultrafast Laser Physics</div>
+      <h1>H<sub>2</sub><sup>+</sup> Wavepacket Physics</h1>
+      <p class="sub">Step-by-step guide to the physics behind the WG4 simulation. Arrow keys or sidebar to navigate.</p>
+      <div class="formula-hero">$$i\frac{\partial}{\partial t}\begin{pmatrix}\psi_g\\\psi_u\end{pmatrix} = \begin{pmatrix}\hat{T}+V_g & E(t)R \\ E(t)R & \hat{T}+V_u\end{pmatrix}\begin{pmatrix}\psi_g\\\psi_u\end{pmatrix}$$</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div class="kbox" style="margin:0">
+        <strong>What you will learn:</strong><br>
+        The structure of H<sub>2</sub><sup>+</sup>: gerade and ungerade states, potential curves, wavepacket motion.
+        How a laser couples electronic states and drives dissociation.
+        The physics behind all three simulation options.
+        How to set up and run the GUI.
+      </div>
+      <div class="explain" style="margin:0">
+        <strong>The GUI</strong> (h2new_gui.py) compiles the Fortran solver h2new.for, runs it, and plots the output. Select an Option tab, set the parameters, and press Run.
+      </div>
+    </div>
+  </div>
+
+  <p>The master equation above is solved on a 1D grid for the internuclear coordinate $R$. Three separate experiments are implemented, each revealing different physics.</p>
+
+  <div class="opt-grid">
+    <div class="opt-card c1">
+      <div class="opt-tag" style="background:#0a1e3a;color:#7eb8f7;border:1px solid #1e3a6a">Option 1</div>
+      <h3 style="color:#7eb8f7">ATD Dissociation</h3>
+      <p>A single pump pulse simultaneously ionizes H<sub>2</sub> and drives nuclear motion on the coupled potentials. The kinetic energy release (KER) spectrum shows which dissociation channels are open.</p>
+      <p style="color:#7eb8f7;font-size:0.8em"><strong>Output:</strong> KER spectrum, H<sup>+</sup> fragment energies.</p>
+      <span class="gui-hint">GUI: Option 1 tab. Set intensity, pulse duration, carrier frequency.</span>
+    </div>
+    <div class="opt-card c2">
+      <div class="opt-tag" style="background:#0a1a0a;color:#a8d8a8;border:1px solid #2a5a2a">Option 2</div>
+      <h3 style="color:#a8d8a8">Pump-Probe</h3>
+      <p>A pump pulse creates a vibrational wavepacket on the gerade state. A delayed probe pulse measures the wavepacket position via dissociation yield. Fourier transform of the delay scan gives vibrational frequencies.</p>
+      <p style="color:#a8d8a8;font-size:0.8em"><strong>Output:</strong> Yield vs. delay, Fourier spectrum.</p>
+      <span class="gui-hint">GUI: Option 2 tab. Scan the pump-probe delay range.</span>
+    </div>
+    <div class="opt-card c3">
+      <div class="opt-tag" style="background:#1a0e00;color:#f7c59f;border:1px solid #5a3a0a">Option 3</div>
+      <h3 style="color:#f7c59f">CEP Localization</h3>
+      <p>A few-cycle pulse with controlled carrier-envelope phase (CEP) drives the electron to localize on one proton upon dissociation. The asymmetry $A$ oscillates with the CEP angle $\phi_{CE}$.</p>
+      <p style="color:#f7c59f;font-size:0.8em"><strong>Output:</strong> Asymmetry $A$ vs. CEP phase.</p>
+      <span class="gui-hint">GUI: Option 3 tab. Scan the CEP angle (0 to 2pi).</span>
+    </div>
+  </div>
+
+  <div class="explain" style="margin-top:12px">Press <strong>Next</strong> or <strong>&rarr;</strong> to begin. Use the sidebar to jump to any topic.</div>
+</div>
+
+<!-- ========================================================== SLIDE 1 -->
+<div class="slide" data-title="The H2+ Molecule">
+  <div class="sec-title"><span class="sec-num">01</span>The H<sub>2</sub><sup>+</sup> Molecule</div>
+  <div class="sec-sub">The simplest stable molecule: one electron, two protons.</div>
+
+  <p>Remove one electron from H<sub>2</sub> (hydrogen gas) and you get H<sub>2</sub><sup>+</sup>: two protons and a single electron. Because there is only one electron, the electronic Schrodinger equation can be solved almost exactly. This makes H<sub>2</sub><sup>+</sup> a perfect test case for strong-field physics.</p>
+
+  <div class="two-col">
+    <div class="col">
+      <h4>The key coordinate: $R$</h4>
+      <p>$R$ is the distance between the two protons (the internuclear distance). All physics is expressed as a function of $R$. When we say "the molecule vibrates," we mean $R(t)$ oscillates around the equilibrium value $R_e$.</p>
+    </div>
+    <div class="col">
+      <h4>Reduced mass</h4>
+      <p>Two protons, each with mass $m_p$. For relative motion, we use the reduced mass:</p>
+      <div class="eq">$$\mu = \frac{m_p \cdot m_p}{m_p + m_p} = \frac{m_p}{2} = 918.076 \; \text{a.u.}$$</div>
+      <p style="font-size:0.82em;color:#667;margin-top:4px">The Fortran code uses $\mu = 915$ a.u. (a historical approximation; error $&lt; 0.4\%$, negligible for this calculation).</p>
+    </div>
+  </div>
+
+  <div class="kbox">
+    <strong>Atomic units (a.u.):</strong> Throughout this guide and in the code, we use atomic units where $\hbar = m_e = e = 1$. Length: 1 a.u. = 0.529 Angstrom (one Bohr radius). Energy: 1 a.u. = 27.2 eV (one Hartree). Time: 1 a.u. = 24.2 attoseconds.
+  </div>
+
+  <div class="explain">
+    <strong>Why H<sub>2</sub><sup>+</sup> and not a heavier molecule?</strong> The large reduced mass of heavier molecules means slower nuclear motion, making the simulation more expensive. More importantly, the simple one-electron structure makes the physics transparent: we can see exactly what the laser does to the electron and the nuclei without many-body complications.
+  </div>
+</div>
+
+<!-- ========================================================== SLIDE 2 -->
+<div class="slide" data-title="Gerade vs Ungerade">
+  <div class="sec-title"><span class="sec-num">02</span>Two Electronic States: Gerade and Ungerade</div>
+  <div class="sec-sub">The single electron can be in two fundamentally different spatial arrangements.</div>
+
+  <p>We have one electron and two protons. The electron can be described by two molecular orbitals built from the 1s atomic orbitals $\phi_A$ and $\phi_B$ on each proton.</p>
+
+  <div class="eq">
+    $$\psi_g = \frac{\phi_A + \phi_B}{\sqrt{2(1+S)}} \qquad \psi_u = \frac{\phi_A - \phi_B}{\sqrt{2(1-S)}}$$
+  </div>
+
+  <p>$S = \langle \phi_A | \phi_B \rangle$ is the overlap integral. The "g" and "u" stand for the German words <em>gerade</em> (even) and <em>ungerade</em> (odd), describing the symmetry of the wavefunction under inversion through the midpoint.</p>
+
+  <div class="two-col">
+    <div class="col">
+      <h4 style="color:#7eb8f7">Gerade (g): constructive</h4>
+      <p>$\phi_A + \phi_B$: the orbitals add. Maximum electron density <strong>between</strong> the protons. This screens the proton-proton repulsion. The molecule is <span style="color:#a8d8a8">stable and bound</span>.</p>
+    </div>
+    <div class="col">
+      <h4 style="color:#e06c75">Ungerade (u): destructive</h4>
+      <p>$\phi_A - \phi_B$: the orbitals subtract. A nodal plane of <strong>zero density</strong> sits at the midpoint. Nuclear repulsion $1/R$ is unscreened. The molecule is <span style="color:#e06c75">purely repulsive</span>.</p>
+    </div>
+  </div>
+
+  <div class="explain">The next two slides show animated electron density maps for each state. The difference is dramatic and is the entire reason why H<sub>2</sub><sup>+</sup> can dissociate when an electron is transferred from $\psi_g$ to $\psi_u$ by a laser pulse.</div>
+</div>
+
+<!-- ========================================================== SLIDE 3 -->
+<div class="slide" data-title="Gerade State">
+  <div class="sec-title"><span class="sec-num">03</span>Gerade State: Bonding Orbital</div>
+  <div class="sec-sub">Constructive interference places the electron between the nuclei. The molecule is stable.</div>
+
+  <div class="ccard">
+    <canvas id="ger-c" height="220"></canvas>
+    <div class="leg-bar">
+      <div class="leg"><div class="ld" style="background:#7eb8f7"></div>$\psi_g = \phi_A + \phi_B$ (solid: bonding MO)</div>
+      <div class="leg"><div class="ld" style="background:#7eb8f7;opacity:0.45"></div>$\phi_A$, $\phi_B$ individual 1s orbitals (dashed)</div>
+      <div class="leg"><div class="ld" style="background:#7eb8f7;opacity:0.30;height:8px"></div>$|\psi_g|^2$ electron density (filled region below axis)</div>
+    </div>
+  </div>
+
+  <p>The electron density is highest in the region between the two protons. Both protons are attracted to this shared electron cloud, which effectively <em>glues</em> them together.</p>
+
+  <div class="two-col">
+    <div class="col">
+      <h4>Energy</h4>
+      <p>Because $\psi_g$ has lower energy than either isolated atom, the molecule is stable. The ground state energy is $E_g \approx -0.597$ a.u., compared to $E_{1s} = -0.5$ a.u. for isolated hydrogen.</p>
+    </div>
+    <div class="col">
+      <h4>Equilibrium and binding</h4>
+      <p>Minimum at $R_e = 2.00$ a.u. (1.06 Ang). Dissociation energy $D_e = 0.103$ a.u. (2.79 eV). The exact Born-Oppenheimer curve supports 19 bound levels ($v = 0$-$18$); the Morse approximation predicts $v_\text{max} \approx \omega_e/(2\omega_e x_e) - \tfrac{1}{2} \approx 17$, slightly underestimating by one level.</p>
+    </div>
+  </div>
+
+  <div class="kbox"><strong>Key fact:</strong> A laser pulse can transfer population from $\psi_g$ to $\psi_u$ via the dipole interaction $V = E(t) \cdot R$. Once on $\psi_u$, the molecule dissociates. The whole simulation is about this transfer and its consequences.</div>
+</div>
+
+<!-- ========================================================== SLIDE 4 -->
+<div class="slide" data-title="Ungerade State">
+  <div class="sec-title"><span class="sec-num">04</span>Ungerade State: Antibonding Orbital</div>
+  <div class="sec-sub">Destructive interference creates a nodal plane at the midpoint. The molecule is repulsive at all distances.</div>
+
+  <div class="ccard">
+    <canvas id="ung-c" height="220"></canvas>
+    <div class="leg-bar">
+      <div class="leg"><div class="ld" style="background:#7eb8f7"></div>Positive lobe $\psi_u > 0$ (above axis, left of node)</div>
+      <div class="leg"><div class="ld" style="background:#e06c75"></div>Negative lobe $\psi_u < 0$ (below axis, right of node)</div>
+      <div class="leg" style="color:#e06c75">Dashed vertical line = nodal plane ($\psi_u = 0$, inversion symmetry)</div>
+    </div>
+  </div>
+
+  <p>The electron density is zero at the midpoint. The electron cloud is pushed to the <em>outside</em> of each proton, away from the internuclear region. The two bare protons repel each other with the full Coulomb force $1/R$.</p>
+
+  <div class="two-col">
+    <div class="col">
+      <h4>No bound states</h4>
+      <p>There is no potential minimum. Any $R > 0$ the force pushes the protons apart. If the system is in state $\psi_u$, the molecule will always dissociate: $\text{H}_2^+ \to \text{H}^+ + \text{H}$.</p>
+    </div>
+    <div class="col">
+      <h4>CEP connection</h4>
+      <p>In Option 3, we start the simulation with the electron in state $\psi_u$. The laser pulse at variable CEP determines which proton ends up with the electron. The proton that gets the electron becomes H, the other stays H+.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================== SLIDE 5 -->
+<div class="slide" data-title="Potential Energy Curves">
+  <div class="sec-title"><span class="sec-num">05</span>Potential Energy Curves</div>
+  <div class="sec-sub">Plot $V(R)$ for each electronic state. Nuclear motion = a particle moving on these curves.</div>
+
+  <div class="ccard">
+    <canvas id="crv-c" height="320"></canvas>
+    <div class="leg-bar">
+      <div class="leg"><div class="ld" style="background:#7eb8f7"></div>$V_g(R)$ gerade, bound (Morse)</div>
+      <div class="leg"><div class="ld" style="background:#e06c75"></div>$V_u(R)$ ungerade, repulsive</div>
+      <div class="leg"><div class="ld" style="background:#a8d8a8"></div>Nuclear wavepacket $|\psi(R,t)|^2$</div>
+      <div class="leg"><div class="ld" style="background:#ffff60;border-top:2px dashed"></div>Pump: vertical Franck-Condon transition</div>
+    </div>
+  </div>
+
+  <div class="explain">
+    <strong>How to read this plot:</strong> The x-axis is $R$ (proton separation). The y-axis is the electronic energy at each $R$. The protons move like a classical ball rolling on these curves. On $V_g$: the ball rolls back and forth in the well (vibration). On $V_u$: the ball rolls downhill forever (dissociation). The green blob is the quantum wavepacket oscillating in the gerade well.
+  </div>
+</div>
+
+<!-- ========================================================== SLIDE 6 -->
+<div class="slide" data-title="Vibrational Levels">
+  <div class="sec-title"><span class="sec-num">06</span>Vibrational Levels of the Gerade Well</div>
+  <div class="sec-sub">The well supports discrete levels. Their energies are slightly non-uniform (anharmonic).</div>
+
+  <p>The gerade potential is well approximated by a Morse potential:</p>
+  <div class="eq">$$V_g(R) = D_e\left(1 - e^{-a(R-R_e)}\right)^2 - D_e$$</div>
+
+  <p>with $D_e = 0.103$ a.u., $R_e = 2.0$ a.u., $a = 0.72$ a.u.<sup>-1</sup>. The bound vibrational eigenstates have energies:</p>
+  <div class="eq">$$E_v = -D_e + \omega_e\!\left(v+\tfrac{1}{2}\right) - \omega_e x_e\!\left(v+\tfrac{1}{2}\right)^2 + \ldots$$</div>
+
+  <div class="two-col">
+    <div class="col">
+      <h4>Key numbers</h4>
+      <p>Fundamental frequency: $\omega_e = 0.01058$ a.u. (2321.7 cm<sup>-1</sup>)<br>
+      Anharmonicity: $\omega_e x_e = 0.000302$ a.u. (66.2 cm<sup>-1</sup>)<br>
+      Classical period: $T = 2\pi/\omega_e = 594$ a.u. $\approx 14.4$ fs<br>
+      Number of bound levels: 19 ($v = 0$-$18$, exact BO calculation)</p>
+    </div>
+    <div class="col">
+      <h4>Why anharmonicity matters</h4>
+      <p>A harmonic oscillator has perfectly equal energy spacings: $E_{v+1} - E_v = \omega_e$ always. In the Morse potential, the spacing <em>decreases</em> with $v$. This unequal spacing causes the wavepacket to dephase over time (slide 09).</p>
+    </div>
+  </div>
+
+  <div class="kbox">
+    <strong>In the code:</strong> The Fortran program h2new.for first finds vibrational eigenstates by <em>imaginary time propagation</em>: replace $t \to -i\tau$ in the Schrodinger equation and propagate. The lowest-energy state survives. Higher states are found by Gram-Schmidt projection: subtract the v=0 component and repeat.
+  </div>
+</div>
+
+<!-- ========================================================== SLIDE 7 -->
+<div class="slide" data-title="Franck-Condon Principle">
+  <div class="sec-title"><span class="sec-num">07</span>Franck-Condon Principle: Creating a Wavepacket</div>
+  <div class="sec-sub">Ionization is so fast the nuclei do not move. The resulting nuclear state is a superposition of vibrational levels.</div>
+
+  <p>The pump laser ionizes H<sub>2</sub> by removing one electron. This happens on a timescale of $\sim 1$ fs, much faster than nuclear motion ($\sim 10$ fs). So the protons stay where they were during ionization.</p>
+
+  <p>H<sub>2</sub> has its equilibrium at $R_{H_2} \approx 1.4$ a.u. The H<sub>2</sub><sup>+</sup> gerade well has its minimum at $R_e \approx 2.0$ a.u. So after ionization, the nuclear wavefunction is a Gaussian at $R = 1.4$ a.u., which is <em>to the left of the minimum</em> on the H<sub>2</sub><sup>+</sup> curve.</p>
+
+  <div class="eq">$$\psi_g(R, t=0) = A \cdot e^{-10(R - 1.5)^2}$$</div>
+
+  <p>This is not an eigenstate of the H<sub>2</sub><sup>+</sup> gerade potential. It is a superposition of roughly 10 vibrational levels $v = 0, 1, \ldots, \sim 10$.</p>
+
+  <div class="kbox">
+    <strong>Franck-Condon principle (1926):</strong> Electronic transitions happen so fast that the nuclear wavefunction has no time to change shape. The nuclear wavefunction on the new electronic surface is the same Gaussian that it was on the old surface, evaluated at the new potential. The overlap $|\langle v' | \psi(t=0) \rangle|^2$ gives the population in each vibrational level. These are the Franck-Condon factors.
+  </div>
+
+  <div class="explain">In Options 2 and 3 of the simulation, the pump pulse is not actually simulated (it would cost 60+ hours of computer time). We just start directly with this Gaussian as the initial state, which is exactly what the Franck-Condon principle tells us the state would be after the pump.</div>
+</div>
+
+<!-- ========================================================== SLIDE 8 -->
+<div class="slide" data-title="Wavepacket Motion">
+  <div class="sec-title"><span class="sec-num">08</span>Wavepacket Motion in the Gerade Well</div>
+  <div class="sec-sub">The Gaussian oscillates back and forth like a classical ball on a spring.</div>
+
+  <p>The Gaussian wavepacket is displaced from the equilibrium $R_e = 2.0$ a.u. by about 0.6 a.u. (it starts at $R \approx 1.4$ a.u.). It then evolves under the Schrodinger equation. The center of mass oscillates classically:</p>
+
+  <div class="eq">$$\langle R(t) \rangle \approx R_e - (R_e - R_0)\cos(\omega_e t)$$</div>
+
+  <p>At $t = 0$: packet is narrow and at $R_0 = 1.4$ a.u. It moves to the right (toward larger $R$), bounces off the right wall of the potential well, returns, and oscillates.</p>
+
+  <div class="two-col">
+    <div class="col">
+      <h4>Classical period</h4>
+      <p>$T = 2\pi/\omega_e = 594$ a.u. $\approx 14.4$ fs.<br>After time $T$, the wavepacket is back to its starting shape and position. This is the <em>vibrational period</em>.</p>
+    </div>
+    <div class="col">
+      <h4>What the simulation produces</h4>
+      <p>Option 2 outputs $|\psi_g(R, t)|^2$ as a 2D array: rows = time snapshots (every 100 steps), columns = grid points. Plotting this as a heatmap (R vs t) directly shows the oscillation.</p>
+    </div>
+  </div>
+
+  <div class="explain"><strong>Connection to experiment:</strong> A probe pulse fired at delay $\Delta t$ after the pump dissociates the molecule. The kinetic energy of the H<sup>+</sup> fragment depends on $R$ at the moment of the probe. So the measured KE vs $\Delta t$ traces out the wavepacket motion.</div>
+</div>
+
+<!-- ========================================================== SLIDE 9 -->
+<div class="slide" data-title="Dephasing and Revival">
+  <div class="sec-title"><span class="sec-num">09</span>Dephasing and Quantum Revival</div>
+  <div class="sec-sub">Because energy levels are not equally spaced, the wavepacket components drift out of phase and then rephase.</div>
+
+  <p>The wavepacket is a superposition: $|\psi\rangle = \sum_v c_v |v\rangle$. Each component evolves as $e^{-iE_v t}$. If all $E_{v+1} - E_v$ were equal, the components would always stay in phase and the packet would oscillate forever without spreading. But because of anharmonicity, the spacings differ.</p>
+
+  <div class="eq">$$E_{v+1} - E_v = \omega_e - 2\omega_e x_e (v+1)$$</div>
+
+  <p>So higher-$v$ components oscillate slightly faster. They drift ahead of the lower-$v$ components. The packet spreads and seems to disappear: <strong>dephasing</strong>.</p>
+
+  <p>But at the <em>revival time</em> $T_\text{rev}$, all components rephase simultaneously:</p>
+  <div class="eq">$$T_\text{rev} = \frac{2\pi}{|\partial^2 E / \partial v^2|} = \frac{\pi}{\omega_e x_e} \approx 10{,}400\;\text{a.u.} \approx 252\;\text{fs (for H}_2^+\text{)}$$</div>
+
+  <div class="explain">
+    <strong>This is visible in the simulation.</strong> Run Option 2 with a long propagation time (large <code>nprop</code>). The 2D plot $|\psi_g(R,t)|^2$ shows: first clear oscillations (coherent wavepacket), then a blurry region (dephasing), then the oscillations return (revival). The pump-probe spectrum shows the same pattern in the experimental signal.
+  </div>
+</div>
+
+<!-- ========================================================== SLIDE 10 -->
+<div class="slide" data-title="Laser Coupling">
+  <div class="sec-title"><span class="sec-num">10</span>Laser Coupling Between the Two States</div>
+  <div class="sec-sub">The laser field couples gerade and ungerade via the dipole interaction $V = E(t) \cdot R$.</div>
+
+  <p>An oscillating electric field $E(t)$ along the molecular axis exerts a force $-eE(t)$ on the electron. This changes the electron energy depending on the electron position $r$. For the nuclear coordinate alone, after integrating out the electronic degrees of freedom, the coupling becomes the <em>dipole matrix element</em>:</p>
+
+  <div class="eq">$$\langle \psi_g | r | \psi_u \rangle \propto R$$</div>
+
+  <p>The full time-dependent Schrodinger equation on the two-state nuclear grid is:</p>
+
+  <div class="eq">$$i\frac{\partial}{\partial t}\begin{pmatrix}\psi_g(R,t)\\\psi_u(R,t)\end{pmatrix} = \begin{pmatrix}\hat{T}+V_g(R) & E(t)R \\ E(t)R & \hat{T}+V_u(R)\end{pmatrix}\begin{pmatrix}\psi_g(R,t)\\\psi_u(R,t)\end{pmatrix}$$</div>
+
+  <div class="two-col">
+    <div class="col">
+      <h4>What happens physically</h4>
+      <p>When $E(t) \neq 0$, population flows from $\psi_g$ to $\psi_u$ and back. This is Rabi-like oscillation. Anything that ends up on $\psi_u$ immediately starts accelerating outward on the repulsive curve and dissociates.</p>
+    </div>
+    <div class="col">
+      <h4>Parity selection</h4>
+      <p>The coupling $E(t) \cdot R$ is odd under inversion ($R \to -R$ flips sign). $V_g$ is even (gerade), $V_u$ is odd (ungerade). So $E(t) \cdot R$ only couples states of opposite parity. Gerade and ungerade are the only two states in this model, so all laser-induced transitions go between them.</p>
+    </div>
+  </div>
+
+  <div class="kbox"><strong>Numerical method:</strong> The code uses Crank-Nicholson: the propagator $e^{-i H \Delta t}$ is split and the off-diagonal laser terms are handled at each time step. The tridiagonal (banded) matrix is solved with bandec/banbks from Numerical Recipes.</div>
+</div>
+
+<!-- ========================================================== SLIDE 11 -->
+<div class="slide" data-title="Pulse Shape and CEP">
+  <div class="sec-title"><span class="sec-num">11</span>Laser Pulse Shape and Carrier-Envelope Phase</div>
+  <div class="sec-sub">Gaussian envelope times carrier wave. The CEP controls the phase offset between them.</div>
+
+  <div class="ccard">
+    <canvas id="las-c" height="200"></canvas>
+    <div class="leg-bar">
+      <div class="leg"><div class="ld" style="background:#7eb8f7"></div>Field $E(t) = E_0 \cos(\omega t + \varphi)\,e^{-\alpha(t-t_0)^2}$</div>
+      <div class="leg"><div class="ld" style="background:#f7c59f;"></div>Envelope $\pm E_0 e^{-\alpha(t-t_0)^2}$</div>
+    </div>
+    <div class="ctrl">
+      <div class="sl-wrap">CEP $\varphi$:
+        <input type="range" id="cep-sl" min="0" max="628" value="0" step="2">
+        <span class="val-badge" id="cep-val">0.00 &pi;</span>
+      </div>
+      <div class="sl-wrap">Cycles:
+        <input type="range" id="cyc-sl" min="2" max="30" value="20" step="1">
+        <span class="val-badge" id="cyc-val">20</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="eq">$$E(t) = E_0 \cos(\omega t + \varphi_\text{CEP})\, e^{-\alpha(t-t_0)^2} \qquad \alpha = \frac{2\ln 2 \cdot \omega^2}{4\pi^2 N^2}$$</div>
+
+  <p>$N$ = number of optical cycles. Larger $N$ = longer pulse = CEP matters less. Smaller $N$ = fewer cycles = the CEP determines the direction of the strongest electric field kick.</p>
+
+  <div class="explain">
+    <strong>Try it:</strong> Move the CEP slider. For 20 cycles (many-cycle), the pulse shape hardly changes. Now set cycles to 3 or 4 and move the CEP slider again. The peak field direction flips as you go from $\varphi = 0$ to $\varphi = \pi$. This is the mechanism behind electron localization control in Option 3.
+  </div>
+</div>
+
+<!-- ========================================================== SLIDE 12 -->
+<div class="slide" data-title="Option 1: Dissociation">
+  <div class="sec-title"><span class="sec-num">12</span>Option 1: Single-Pulse Dissociation</div>
+  <div class="sec-sub">Start in vibrational level $v$. Apply one laser pulse. Measure the momentum of H+ fragments.</div>
+
+  <p>This is the most straightforward experiment. The molecule starts in a vibrational eigenstate $|v\rangle$ on the gerade curve. A laser pulse is turned on and off. Population transferred to the ungerade curve dissociates. At the end, we measure the <em>momentum distribution</em> of the fragments.</p>
+
+  <div class="two-col">
+    <div class="col">
+      <h4>Input parameters</h4>
+      <p><code>ivselect</code>: starting level (0 = ground state)<br>
+      <code>nfields</code>: how many field strengths to scan<br>
+      <code>field</code>: base field amplitude $E_0$<br>
+      <code>omega</code>: laser frequency<br>
+      <code>cycles</code>: pulse duration</p>
+    </div>
+    <div class="col">
+      <h4>What the code does</h4>
+      <p>1. Imaginary time: find eigenstate $|v\rangle$<br>
+      2. Set $\psi_g = |v\rangle$, $\psi_u = 0$ at $t=0$<br>
+      3. Propagate in real time with the laser on<br>
+      4. At end: FFT of $\psi_g(R)$ and $\psi_u(R)$ to get momentum distributions<br>
+      5. Repeat for each field strength (1x, 2x, 3x...)</p>
+    </div>
+  </div>
+
+  <div class="kbox">
+    <strong>What does "scan field strengths" mean?</strong> <code>nfields = 5</code> and <code>field = 0.01</code> runs 5 separate simulations with fields $0.01$, $0.02$, $0.03$, $0.04$, $0.05$ a.u. Each gives a different momentum spectrum (different curves on the plot). This lets you see how the N-photon peaks shift and grow with intensity.
+  </div>
+</div>
+
+<!-- ========================================================== SLIDE 13 -->
+<div class="slide" data-title="Option 1: Momentum Spectrum">
+  <div class="sec-title"><span class="sec-num">13</span>Option 1: Reading the Momentum Spectrum</div>
+  <div class="sec-sub">Each peak corresponds to absorption of exactly $N$ photons. Peak spacing = photon energy in momentum units.</div>
+
+  <img src="ref/26030801 - Option 1 - omega 0.1 - v=0.png" class="ref-img" style="max-height:340px;object-fit:contain;">
+
+  <p>Professor's reference output: $\omega = 0.1$ a.u., $v=0$, 10 field strengths (1x to 10x), log scale.</p>
+
+  <div class="explain">
+    <strong>How to identify N-photon peaks:</strong> The momentum $p$ of a fragment that absorbed $N$ photons satisfies energy conservation:
+    $$\frac{p^2}{2\mu} = N\hbar\omega - E_\text{binding}$$
+    where $E_\text{binding}$ is the binding energy. As you increase the field, higher-order peaks (larger $N$) become visible. <strong>The spacing between consecutive peaks in $p^2$-space equals the photon energy $\hbar\omega$.</strong> For $\omega = 0.1$ a.u., peaks are evenly spaced by 0.1 a.u. in energy.
+  </div>
+</div>
+
+<!-- ========================================================== SLIDE 14 -->
+<div class="slide" data-title="Option 2: Pump-Probe">
+  <div class="sec-title"><span class="sec-num">14</span>Option 2: Pump-Probe Wavepacket Spectroscopy</div>
+  <div class="sec-sub">The pump creates a Gaussian wavepacket. A probe at delay $\Delta t$ maps out its motion.</div>
+
+  <p>In the real experiment: a pump pulse ionizes H<sub>2</sub>, creating H<sub>2</sub><sup>+</sup> with a Gaussian wavepacket (Franck-Condon). After delay $\Delta t$, a probe pulse dissociates the molecule. The fragment KE vs $\Delta t$ maps out the wavepacket motion.</p>
+
+  <div class="two-col">
+    <div class="col">
+      <h4><span class="tag-grn">Option 2b</span> Free propagation (fast, live)</h4>
+      <p>Start with Gaussian wavepacket. Propagate without probe. Output $|\psi_g(R,t)|^2$: the wavepacket oscillating. Runs in a few minutes. Shows the same physics as the pump-probe signal without needing to simulate the probe.</p>
+    </div>
+    <div class="col">
+      <h4><span class="tag-org">Option 2a</span> Full pump-probe scan (too slow)</h4>
+      <p>Repeat the propagation for each delay $\Delta t$, then fire a probe pulse and compute the KE spectrum. With <code>ndelays = 500</code> delays, this takes 60+ hours on a cluster. The professor provides pre-computed results.</p>
+    </div>
+  </div>
+
+  <div class="kbox">
+    <strong>Initial state in the code (Option 2):</strong><br>
+    $\psi_g(R, t=0) = A\cdot e^{-10(R-1.5)^2}$ (Gaussian at $R=1.5$ a.u., normalized)<br>
+    $\psi_u(R, t=0) = 0$<br>
+    No relaxation is performed. The code jumps straight to propagation.
+  </div>
+</div>
+
+<!-- ========================================================== SLIDE 15 -->
+<div class="slide" data-title="Option 2: Fourier Transform">
+  <div class="sec-title"><span class="sec-num">15</span>Option 2: Line-by-Line Fourier Transform</div>
+  <div class="sec-sub">For each internuclear distance $R_i$, compute the FFT of $|\psi_g(R_i, t)|^2$ along the time axis.</div>
+
+  <img src="ref/26030902 - Option 2 - pump-probe scan.png" class="ref-img" style="max-height:360px;object-fit:contain;">
+
+  <p>Top panel: $|\psi_g(R,t)|^2$ vs time (direct oscillation). Bottom panel: probe momentum distribution vs pump-probe delay (from the 60-hour cluster run).</p>
+
+  <div class="explain">
+    <strong>The line-by-line Fourier transform:</strong> Take $|\psi_g(R_i, t)|^2$ for each fixed $R_i$ (one row of the 2D array). FFT along $t$. The frequency axis reveals which vibrational transition frequencies $\omega_{vv'} = (E_v - E_{v'})/\hbar$ are active at that internuclear distance. Plotting the result as a 2D map (frequency vs $R$) gives "islands" at positions where specific $v \leftrightarrow v'$ transitions contribute. This is output in the file <code>psigfourft.dat</code>.
+  </div>
+</div>
+
+<!-- ========================================================== SLIDE 16 -->
+<div class="slide" data-title="Option 3: CEP Localization">
+  <div class="sec-title"><span class="sec-num">16</span>Option 3: CEP-Controlled Electron Localization</div>
+  <div class="sec-sub">Start on the ungerade state. Vary CEP from 0 to $2\pi$. Watch the electron choose which proton to go to.</div>
+
+  <p>When H<sub>2</sub><sup>+</sup> is created in a superposition of gerade and ungerade states (or placed directly in the ungerade state as a model), and then an IR pulse is applied, the carrier-envelope phase determines the asymmetry of the final electron distribution.</p>
+
+  <div class="eq">$$A(\varphi_\text{CEP}) = \frac{N_\text{left} - N_\text{right}}{N_\text{left} + N_\text{right}}$$</div>
+
+  <p>$N_\text{left}$ and $N_\text{right}$ are the yields of H atoms going left and right (i.e., which proton keeps the electron after dissociation). As $\varphi_\text{CEP}$ increases from 0 to $2\pi$, $A$ oscillates like $\cos(\varphi_\text{CEP})$.</p>
+
+  <div class="kbox">
+    <strong>Initial state for Option 3:</strong><br>
+    $\psi_g(R, t=0) = 0$<br>
+    $\psi_u(R, t=0) = A \cdot e^{-10(R-1.5)^2}$ (Gaussian on the ungerade state)<br>
+    The code relaxes neither state. It propagates $\psi_u$ under the laser pulse at each of <code>ncep</code> equally spaced CEP values from 0 to $2\pi$.
+  </div>
+
+  <div class="explain">
+    <strong>Physical mechanism:</strong> During dissociation, when the two protons are far enough apart, the electron must localize on one of them. The laser field at the moment the bond breaks determines which direction. A positive half-cycle pushes the electron left, a negative one pushes right. The CEP controls which half-cycle is strongest.
+  </div>
+</div>
+
+<!-- ========================================================== SLIDE 17 -->
+<div class="slide" data-title="Option 3: Asymmetry">
+  <div class="sec-title"><span class="sec-num">17</span>Option 3: The Asymmetry Map</div>
+  <div class="sec-sub">The experimental signature: $A(\varphi_\text{CEP})$ oscillates. Rotating CEP by $\pi$ flips the electron.</div>
+
+  <img src="ref/26030805 - option 3 - CEP-scan.png" class="ref-img" style="max-height:380px;object-fit:contain;">
+
+  <p>Professor's reference output: 2D maps of $|\psi_u(p)|^2$ (top), $|\psi_g(p)|^2$ (middle), and $A(p, \varphi)$ (bottom), all as functions of momentum and CEP.</p>
+
+  <div class="explain">
+    <strong>Reading the bottom panel:</strong> The color shows the asymmetry $A$ from $-1$ (all left, blue) to $+1$ (all right, red). As CEP increases by $\pi$, the asymmetry flips sign: the electron completely changes sides. The momentum range shown ($p \approx 20$-$30$ a.u.) corresponds to the dissociation channel where the electron ended up on one proton. <br><br>
+    <strong>The key paper:</strong> Kling et al., <em>Science</em> 312, 246 (2006) first demonstrated this experimentally in H<sub>2</sub><sup>+</sup>/D<sub>2</sub><sup>+</sup>. This was a landmark result in attosecond science, showing that the CEP of a few-cycle laser pulse can be used as a "molecular switch" to select which atom gets the electron.
+  </div>
+</div>
+
+<!-- ========================================================== SLIDE 18 -->
+<div class="slide" data-title="Grid and Numerics">
+  <div class="sec-title"><span class="sec-num">18</span>The Simulation Grid and Numerical Method</div>
+  <div class="sec-sub">8192 grid points, Crank-Nicholson propagation, absorbing boundary.</div>
+
+  <table>
+    <tr><th>Parameter</th><th>Value</th><th>Reason</th></tr>
+    <tr><td>Grid points NSIZE</td><td>8192 (= 2<sup>13</sup>)</td><td>Must be power of 2 for FFT</td></tr>
+    <tr><td>Grid spacing dx</td><td>0.100 a.u.</td><td>Momentum range: $p_\text{max} = \pi/dx \approx 31$ a.u. (fragments have $p \approx 10$-$30$ a.u.)</td></tr>
+    <tr><td>Grid extent</td><td>$R = 0$ to $819$ a.u.</td><td>Room for fragments to escape; NSIZE $\times$ dx = $8192 \times 0.100$</td></tr>
+    <tr><td>Time step dt</td><td>0.2 a.u.</td><td>Stable for Crank-Nicholson with these grid parameters</td></tr>
+    <tr><td>Reduced mass</td><td>$\mu = 915$ a.u.</td><td>$m_p / 2 = 918.076$ a.u. exactly (CODATA); code uses 915 (legacy approximation, error $&lt; 0.4\%$)</td></tr>
+    <tr><td>Absorbing boundary</td><td>Last 200 grid points</td><td>$V \to V - i \cdot 10^{-3}(R-R_\text{edge})^2$; absorbs outgoing waves</td></tr>
+  </table>
+
+  <div class="kbox">
+    <strong>Why momentum goes up to $\sim 30$ a.u. in plots but $p_\text{max} = 125$ a.u.?</strong>
+    The physics only populates momenta in the range $p \approx 10$-$30$ a.u. for typical parameters. Higher momenta are empty. The grid is large enough to resolve this comfortably.
+  </div>
+
+  <p>The propagation algorithm is <strong>Crank-Nicholson</strong>: an implicit, unconditionally stable scheme where the time evolution operator is approximated as:</p>
+  <div class="eq">$$\psi(t+\Delta t) \approx \frac{1 - i H \Delta t/2}{1 + i H \Delta t/2}\,\psi(t)$$</div>
+  <p>This leads to a banded tridiagonal linear system at each step, solved with the <code>bandec</code>/<code>banbks</code> routines from Numerical Recipes.</p>
+</div>
+
+<!-- ========================================================== SLIDE 19 -->
+<div class="slide" data-title="Input File">
+  <div class="sec-title"><span class="sec-num">19</span>Input File Format</div>
+  <div class="sec-sub">16 values read sequentially from <code>input.dat</code>. One value per line.</div>
+
+<pre>
+1          ! option:   1 = dissociation, 2 = pump-probe, 3 = CEP scan
+0.2000     ! dt:       time step (a.u.)        [doubled for speed]
+0.10000    ! dx:       grid spacing (a.u.)     [4x coarser for speed]
+0.010000   ! field:    base peak electric field (a.u.)
+0.100000   ! om:       laser frequency (a.u.)
+0.000000   ! phi:      carrier phase (read but overridden by CEP loop in Opt. 3)
+20.00      ! cycles:   number of optical cycles in pulse (Gaussian envelope)
+3000.00    ! delay:    center of probe pulse in time (a.u.)
+2500       ! nrelax:   imaginary time relaxation steps   [halved for speed]
+35000      ! nprop:    real time propagation steps       [halved for speed]
+1          ! nfields:  field scan count (Option 1: 1x, 2x, 3x... of base field)
+1          ! ndelays:  delay scan count (Option 2)
+21         ! ncep:     number of CEP values 0 to 2pi (Option 3)
+100.00     ! dtdelay:  delay increment per step (Option 2, a.u.)
+0          ! ivselect: vibrational level to start from (Options 1 and 3; 0 = ground)
+0          ! iprint:   0 = summary only, 1 = full time-evolution files (huge!)
+</pre>
+
+  <div class="explain">
+    <strong>Tip:</strong> Parameters not used by the selected option are still read but ignored. For example, if you run Option 1, <code>ndelays</code> and <code>dtdelay</code> are read but not used. Always fill all 16 lines. The GUI writes this file automatically when you click Run.
+  </div>
+
+  <div class="kbox">
+    <strong>iprint = 1 warning:</strong> Setting <code>iprint = 1</code> enables full time-evolution output files (<code>psig1.dat</code>, <code>psiu1.dat</code>, etc.). These are huge (hundreds of MB per field strength). Only use for a single field strength when you need to see the time evolution. For field scans, keep <code>iprint = 0</code>.
+  </div>
+</div>
+
+<!-- ========================================================== SLIDE 20 -->
+<div class="slide" data-title="Output Files">
+  <div class="sec-title"><span class="sec-num">20</span>Output Files</div>
+  <div class="sec-sub">Always produced (all options) plus option-specific files.</div>
+
+  <table>
+    <tr><th>File</th><th>Content</th><th>Options</th></tr>
+    <tr><td>potentials.dat</td><td>$R$, $V_g(R)$, $V_u(R)$</td><td>All</td></tr>
+    <tr><td>relaxation.dat</td><td>step, energy: convergence of imaginary time</td><td>All</td></tr>
+    <tr><td>vibrational_states.dat</td><td>$R$, $\psi_0(R)$, $\psi_1(R)$, ..., $\psi_{10}(R)$</td><td>All</td></tr>
+    <tr><td>wavefunction-start.dat</td><td>$R$, $|\psi_g|^2$, $|\psi_u|^2$ at $t=0$</td><td>All</td></tr>
+    <tr><td>laserfield.dat</td><td>$t$, $E(t)$: every 100 steps</td><td>All</td></tr>
+    <tr><td>psigmom_final.dat</td><td>$p$, col 2..N+1: final $|\psi_g(p)|^2$ per scan value</td><td>All</td></tr>
+    <tr><td>psiumom_final.dat</td><td>$p$, col 2..N+1: final $|\psi_u(p)|^2$ per scan value</td><td>All</td></tr>
+    <tr><td>sumtot.dat</td><td>parameter value, total ungerade norm</td><td>All</td></tr>
+    <tr><td>asymmetry.dat</td><td>asymmetry $A(p, \varphi_\text{CEP})$: rows=CEP, cols=momentum</td><td>3 only</td></tr>
+    <tr><td>psigfour.dat</td><td>$|\psi_g(R_i, t)|^2$ for first 400 R-points: rows=R, cols=time</td><td>2 only</td></tr>
+    <tr><td>psigfourft.dat</td><td>line-by-line FFT of psigfour.dat</td><td>2 only</td></tr>
+    <tr><td>sumft.dat</td><td>frequency, sum of FT over all R</td><td>2 only</td></tr>
+  </table>
+
+  <div class="explain"><strong>iprint = 1 extra files (per scan value N):</strong> <code>psigN.dat</code>, <code>psigprojN.dat</code>, <code>psiuN.dat</code>, <code>psigmomN.dat</code>, <code>psiumomN.dat</code>. Each contains the full time evolution (rows = snapshots every 100 steps, columns = all grid points).</div>
+</div>
+
+<!-- ========================================================== SLIDE 21 -->
+<div class="slide" data-title="File Structure">
+  <div class="sec-title"><span class="sec-num">21</span>WG4 Project File Structure</div>
+  <div class="sec-sub">Directory layout for zip distribution. Do not rename or move <code>ref/</code> and <code>archive/</code>.</div>
+
+<pre>
+WG4/
+├── h2new.for                 Fortran 77 source code. Do not modify.
+├── h2new_gui.py              PyQt6 GUI: compiles h2new.for, runs it, plots output.
+├── run.bat                   Windows batch script (fallback runner, no GUI).
+├── input.dat                 Auto-generated by GUI before each run. 16 parameters.
+├── wg4_theory.html           This interactive theory guide.
+├── wg4_description.txt       Short physics overview of the simulation.
+│
+├── ref/                      Reference materials. Read-only; not modified by GUI.
+│   ├── Running of H2NEW 9-3-2026.pdf     Professor's corrected run notes.
+│   ├── 26030801 - Option 1 - omega 0.1 - v=0.png
+│   ├── 26030902 - Option 2 - pump-probe scan.png
+│   └── 26030805 - option 3 - CEP-scan.png
+│
+├── archive/                  Timestamped run copies (auto-created by GUI at runtime).
+│   └── YYYYMMDD_HHMMSS_optN/     One folder per run, created before overwriting output.
+│       ├── input.dat              Parameters used for that run.
+│       ├── potentials.dat
+│       ├── relaxation.dat
+│       └── ... (all non-empty .dat files present at run time)
+│
+└── (output .dat files)       Written to WG4/ during the current run.
+    potentials.dat, relaxation.dat, vibrational_states.dat, ...
+    (see slide 20 for the full list and descriptions)
+</pre>
+
+  <div class="explain">
+    <strong>Workflow:</strong> Press <strong>Run</strong> in the GUI. The GUI archives any existing .dat files to <code>archive/YYYYMMDD_HHMMSS_optN/</code>, writes a fresh <code>input.dat</code>, compiles and runs <code>h2new.for</code>, then reads and plots the new output files. Files in <code>ref/</code> are never modified.
+  </div>
+
+  <div class="kbox">
+    <strong>For zip distribution:</strong> Archive the complete <code>WG4/</code> directory. Recipients need Python 3 with PyQt6, matplotlib, and numpy. The Fortran compiler (<code>g77.exe</code>) must be accessible; set the full path at the top of <code>h2new_gui.py</code> if not in PATH. Launch with <code>py -3 h2new_gui.py</code> from the WG4 directory.
+  </div>
+
+  <div class="two-col" style="margin-top:14px">
+    <div class="col">
+      <h4>GUI-generated files (runtime)</h4>
+      <p>Every time you click Run, the GUI writes <code>input.dat</code> from the sidebar parameters and passes it to the compiled Fortran binary. All <code>.dat</code> output files are written in-place to <code>WG4/</code>. Previous outputs are preserved in <code>archive/</code>.</p>
+    </div>
+    <div class="col">
+      <h4>Archive naming convention</h4>
+      <p><code>archive/20260309_142307_opt2/</code> means: run performed on 9 March 2026 at 14:23:07, Option 2. The <code>input.dat</code> inside records the exact parameters used. Use this to reproduce any prior result.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================== SLIDE 22 -->
+<div class="slide" data-title="References">
+  <div class="sec-title"><span class="sec-num">22</span>References</div>
+  <div class="sec-sub">Key literature for each part of this guide.</div>
+
+  <div style="margin-bottom:20px;">
+    <div style="color:#a8d8a8;font-size:0.9em;font-weight:700;margin-bottom:10px;padding-bottom:5px;border-bottom:1px solid #1a3a1a">H<sub>2</sub><sup>+</sup> Structure and Potential Curves</div>
+    <div class="ref-grid">
+      <div class="ref-item"><div class="ref-num">[1]</div><div>Bates, D. R., Ledsham, K., Stewart, A. L. "Wave Functions of the Hydrogen Molecular Ion." <em>Phil. Trans. R. Soc. A</em> <strong>246</strong>, 215 (1953). <span class="ref-note">Original tabulation of gerade/ungerade potential curves.</span></div></div>
+      <div class="ref-item"><div class="ref-num">[2]</div><div>Pachucki, K., Komasa, J. "Highly accurate potential energy curves for the hydrogen molecular ion." <em>arXiv:2107.01228</em> (2021). <span class="ref-note">State-of-the-art variational calculation. $D_e = 2.793$ eV, $R_e = 2.00$ a.u.</span></div></div>
+      <div class="ref-item"><div class="ref-num">[3]</div><div>NIST WebBook: Constants of Diatomic Molecules. <a href="https://webbook.nist.gov" style="color:#7eb8f7" target="_blank">webbook.nist.gov</a>. <span class="ref-note">$R_e = 1.06$ Ang ($2.00$ a.u.), $\omega_e = 2321.7$ cm<sup>-1</sup> ($0.01058$ a.u.), $\omega_e x_e = 66.2$ cm<sup>-1</sup>, $D_0 = 2.651$ eV.</span></div></div>
+    </div>
+  </div>
+
+  <div style="margin-bottom:20px;">
+    <div style="color:#a8d8a8;font-size:0.9em;font-weight:700;margin-bottom:10px;padding-bottom:5px;border-bottom:1px solid #1a3a1a">Wavepackets and Revivals</div>
+    <div class="ref-grid">
+      <div class="ref-item"><div class="ref-num">[4]</div><div>Tannor, D. J. <em>Introduction to Quantum Mechanics: A Time-Dependent Perspective.</em> University Science Books, 2007. <span class="ref-note">Standard reference for wavepacket dynamics and Franck-Condon physics.</span></div></div>
+      <div class="ref-item"><div class="ref-num">[5]</div><div>Averbukh, I. Sh., Perelman, N. F. "Fractional revivals: universality in the long-term evolution of quantum wave packets." <em>Phys. Lett. A</em> <strong>139</strong>, 449 (1989). <span class="ref-note">Theory of revival time $T_\text{rev}$.</span></div></div>
+      <div class="ref-item"><div class="ref-num">[6]</div><div>Vrakking, M. J. J., Villeneuve, D. M., Stolow, A. "Observation of fractional revivals of a molecular wave packet." <em>Phys. Rev. A</em> <strong>54</strong>, R37 (1996). <span class="ref-note">Experimental pump-probe wavepacket revival in I<sub>2</sub>.</span></div></div>
+    </div>
+  </div>
+
+  <div style="margin-bottom:20px;">
+    <div style="color:#a8d8a8;font-size:0.9em;font-weight:700;margin-bottom:10px;padding-bottom:5px;border-bottom:1px solid #1a3a1a">Above-Threshold Dissociation (Option 1)</div>
+    <div class="ref-grid">
+      <div class="ref-item"><div class="ref-num">[7]</div><div>Bucksbaum, P. H., Zavriyev, A., Muller, H. G., Schumacher, D. W. "Softening of the H<sub>2</sub><sup>+</sup> molecular bond in intense laser fields." <em>Phys. Rev. Lett.</em> <strong>64</strong>, 1883 (1990). <span class="ref-note">First experimental ATD in H<sub>2</sub><sup>+</sup>.</span></div></div>
+      <div class="ref-item"><div class="ref-num">[8]</div><div>Zavriyev, A. et al. "Light-induced vibrational structure in H<sub>2</sub><sup>+</sup> and D<sub>2</sub><sup>+</sup> in intense laser fields." <em>Phys. Rev. A</em> <strong>42</strong>, 5500 (1990). <span class="ref-note">N-photon peaks in momentum spectra.</span></div></div>
+    </div>
+  </div>
+
+  <div style="margin-bottom:20px;">
+    <div style="color:#a8d8a8;font-size:0.9em;font-weight:700;margin-bottom:10px;padding-bottom:5px;border-bottom:1px solid #1a3a1a">CEP-Controlled Electron Localization (Option 3)</div>
+    <div class="ref-grid">
+      <div class="ref-item"><div class="ref-num">[9]</div><div>Kling, M. F. et al. "Control of electron localization in molecular dissociation." <em>Science</em> <strong>312</strong>, 246 (2006). <span class="ref-note">The key experiment. CEP controls left/right electron yield in H<sub>2</sub><sup>+</sup>/D<sub>2</sub><sup>+</sup>. This is what Option 3 calculates.</span></div></div>
+      <div class="ref-item"><div class="ref-num">[10]</div><div>Roudnev, V., Esry, B. D., Ben-Itzhak, I. "Controlling HD<sup>+</sup> and H<sub>2</sub><sup>+</sup> dissociation with the CEP." <em>Phys. Rev. Lett.</em> <strong>93</strong>, 163601 (2004). <span class="ref-note">Theory predicting CEP-dependent asymmetry.</span></div></div>
+    </div>
+  </div>
+
+  <div>
+    <div style="color:#a8d8a8;font-size:0.9em;font-weight:700;margin-bottom:10px;padding-bottom:5px;border-bottom:1px solid #1a3a1a">Numerical Methods</div>
+    <div class="ref-grid">
+      <div class="ref-item"><div class="ref-num">[11]</div><div>Press, W. H. et al. <em>Numerical Recipes in Fortran 77.</em> Cambridge University Press, 1992. <span class="ref-note">bandec/banbks routines used in h2new.for for the banded Crank-Nicholson solver.</span></div></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /content -->
+
+<script>
+// ============================================================
+//  Navigation state
+// ============================================================
+const slides  = document.querySelectorAll('.slide');
+const chItems = document.querySelectorAll('.ch-item');
+const total   = slides.length;
+let   cur     = 0;
+const rafIds  = {};
+
+function stopAll() {
+  Object.keys(rafIds).forEach(k => { cancelAnimationFrame(rafIds[k]); delete rafIds[k]; });
+}
+
+// ============================================================
+//  Canvas utilities
+// ============================================================
+function initCanvas(id, targetH) {
+  const cv = document.getElementById(id);
+  if (!cv) return null;
+  cv.width  = cv.offsetWidth  || 840;
+  cv.height = targetH;
+  return cv;
+}
+
+function drawDensity(ctx, W, H, xA, xB, cy, sign, pulse, rr, gg, bb) {
+  const id = ctx.createImageData(W, H);
+  const d  = id.data;
+  const sc = 70;
+  for (let py = 0; py < H; py++) {
+    for (let px = 0; px < W; px++) {
+      const dxA = (px - xA) / sc,  dyA = (py - cy) / sc;
+      const dxB = (px - xB) / sc,  dyB = (py - cy) / sc;
+      const phiA = Math.exp(-(dxA*dxA + dyA*dyA));
+      const phiB = Math.exp(-(dxB*dxB + dyB*dyB));
+      const rho  = Math.min((phiA + sign*phiB)**2 * pulse * 0.42, 1.0);
+      const i    = (py * W + px) * 4;
+      d[i]   = Math.round(rr[0] + rho * rr[1]);
+      d[i+1] = Math.round(gg[0] + rho * gg[1]);
+      d[i+2] = Math.round(bb[0] + rho * bb[1]);
+      d[i+3] = 255;
+    }
+  }
+  ctx.putImageData(id, 0, 0);
+}
+
+function drawProton(ctx, px, py) {
+  const g = ctx.createRadialGradient(px, py, 1, px, py, 14);
+  g.addColorStop(0, '#ffffff');
+  g.addColorStop(0.4, '#ffd0a0');
+  g.addColorStop(1, 'transparent');
+  ctx.beginPath();
+  ctx.arc(px, py, 12, 0, Math.PI * 2);
+  ctx.fillStyle = g;
+  ctx.fill();
+}
+
+// ============================================================
+//  Slide-specific animations (MUST be defined BEFORE go(0))
+// ============================================================
+const slideOnShow = {};
+
+// ---- Slide 3: Gerade (1s sigma_g) - 1D molecular orbital diagram ----
+slideOnShow[3] = function () {
+  const cv = initCanvas('ger-c', 220);
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  const AX  = 92;         // molecular axis y-position
+  const xA  = W * 0.30;  // left proton x
+  const xB  = W * 0.70;  // right proton x
+  const sig = W * 0.15;  // Gaussian half-width (orbital size)
+  const AMP = 72;         // wavefunction amplitude above axis (px)
+  const RY0 = AX + 16;   // density region top y
+  const RH  = 72;         // density region height (px)
+
+  const phi = (px, x0) => Math.exp(-0.5 * ((px - x0) / sig) ** 2);
+
+  let t = 0;
+  function frame() {
+    if (!(3 in rafIds)) return;
+    ctx.fillStyle = '#090910'; ctx.fillRect(0, 0, W, H);
+    const breathe = 0.88 + 0.12 * Math.sin(t * 0.028);
+
+    // Build normalised ψg values
+    const psiG = new Float32Array(W);
+    let mx = 0;
+    for(let px=0;px<W;px++){psiG[px]=(phi(px,xA)+phi(px,xB))*breathe; if(psiG[px]>mx) mx=psiG[px];}
+    for(let px=0;px<W;px++) psiG[px]/=mx;
+
+    // |ψg|² filled region below axis
+    ctx.beginPath(); ctx.moveTo(0,RY0);
+    for(let px=0;px<W;px++) ctx.lineTo(px, RY0+psiG[px]**2*RH*0.88);
+    ctx.lineTo(W-1,RY0); ctx.closePath();
+    const gr=ctx.createLinearGradient(0,RY0,0,RY0+RH);
+    gr.addColorStop(0,'rgba(100,185,255,0.48)'); gr.addColorStop(1,'rgba(40,90,200,0.04)');
+    ctx.fillStyle=gr; ctx.fill();
+    ctx.fillStyle='rgba(126,184,247,0.52)'; ctx.font='10px Segoe UI'; ctx.textAlign='center';
+    ctx.fillText('|\u03c8g|\u00b2  electron density', W/2, H-6);
+
+    // φA and φB dashed
+    ctx.setLineDash([5,4]); ctx.lineWidth=1.4;
+    ctx.strokeStyle='rgba(100,200,255,0.52)'; ctx.beginPath();
+    for(let px=0;px<W;px++){const y=AX-phi(px,xA)*AMP*breathe*0.78;px===0?ctx.moveTo(px,y):ctx.lineTo(px,y);}
+    ctx.stroke();
+    ctx.strokeStyle='rgba(140,220,180,0.52)'; ctx.beginPath();
+    for(let px=0;px<W;px++){const y=AX-phi(px,xB)*AMP*breathe*0.78;px===0?ctx.moveTo(px,y):ctx.lineTo(px,y);}
+    ctx.stroke(); ctx.setLineDash([]);
+
+    // ψg = φA + φB solid bright curve
+    ctx.strokeStyle='#7eb8f7'; ctx.lineWidth=2.4; ctx.beginPath();
+    for(let px=0;px<W;px++){const y=AX-psiG[px]*AMP*0.92;px===0?ctx.moveTo(px,y):ctx.lineTo(px,y);}
+    ctx.stroke();
+
+    // Molecular axis
+    ctx.strokeStyle='#2a3a5a'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(0,AX); ctx.lineTo(W,AX); ctx.stroke();
+
+    // Protons
+    [xA,xB].forEach(px=>{
+      ctx.beginPath(); ctx.arc(px,AX,6,0,Math.PI*2);
+      const g=ctx.createRadialGradient(px,AX,1,px,AX,6);
+      g.addColorStop(0,'#fff'); g.addColorStop(1,'#ffc070');
+      ctx.fillStyle=g; ctx.fill(); ctx.strokeStyle='#cc7733'; ctx.lineWidth=1; ctx.stroke();
+    });
+    ctx.fillStyle='#ffc070'; ctx.font='10px Segoe UI'; ctx.textAlign='center';
+    ctx.fillText('H\u207a',xA,AX+18); ctx.fillText('H\u207a',xB,AX+18);
+
+    // '+' sign over each lobe
+    ctx.fillStyle='#a8d8a8'; ctx.font='bold 13px Segoe UI';
+    ctx.fillText('+',xA,AX-AMP*0.62); ctx.fillText('+',xB,AX-AMP*0.62);
+
+    // Constructive annotation at midpoint
+    const midY=AX-psiG[Math.round(W/2)]*AMP*0.92;
+    ctx.fillStyle='#a8d8a8'; ctx.font='9px Segoe UI'; ctx.textAlign='center';
+    ctx.fillText('constructive', W/2, midY-7);
+
+    // φA, φB labels
+    ctx.fillStyle='rgba(100,200,255,0.65)'; ctx.font='9px Segoe UI';
+    ctx.textAlign='right'; ctx.fillText('\u03c6A',xA-6,AX-AMP*0.55);
+    ctx.textAlign='left';  ctx.fillText('\u03c6B',xB+6,AX-AMP*0.55);
+
+    // Top formula
+    ctx.fillStyle='#7eb8f7'; ctx.font='bold 12px Segoe UI'; ctx.textAlign='center';
+    ctx.fillText('\u03c8g = \u03c6A + \u03c6B   (1s\u03c3g bonding)', W/2, 13);
+
+    t+=1; rafIds[3]=requestAnimationFrame(frame);
+  }
+  rafIds[3]=true; frame();
+};
+
+// ---- Slide 4: Ungerade (2p sigma_u) - 1D molecular orbital diagram ----
+slideOnShow[4] = function () {
+  const cv = initCanvas('ung-c', 220);
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  const AX   = H / 2;     // molecular axis at vertical center
+  const sig0 = W * 0.15;  // Gaussian half-width at reference separation
+  const AMP  = 80;         // amplitude above/below axis (px)
+
+  const phi = (px, x0, sig) => Math.exp(-0.5 * ((px - x0) / sig) ** 2);
+
+  let t = 0;
+  function frame() {
+    if (!(4 in rafIds)) return;
+    ctx.fillStyle = '#090910'; ctx.fillRect(0, 0, W, H);
+
+    // Protons slowly drift apart (illustrates repulsive character)
+    const sep = W * (0.23 - 0.05 * Math.cos(t * 0.008));
+    const xA = W/2 - sep, xB = W/2 + sep;
+    const sig = sig0 * Math.sqrt(sep / (W * 0.20));
+
+    // Build normalised ψu values
+    const psiU = new Float32Array(W);
+    let mx = 0;
+    for(let px=0;px<W;px++){psiU[px]=phi(px,xA,sig)-phi(px,xB,sig); if(Math.abs(psiU[px])>mx) mx=Math.abs(psiU[px]);}
+    for(let px=0;px<W;px++) psiU[px]/=mx;
+
+    const mid = Math.round(W/2);
+
+    // Positive lobe fill (above axis, left of center)
+    ctx.beginPath(); ctx.moveTo(0,AX);
+    for(let px=0;px<W;px++) ctx.lineTo(px, psiU[px]>0 ? AX-psiU[px]*AMP*0.88 : AX);
+    ctx.lineTo(W-1,AX); ctx.closePath();
+    const gL=ctx.createLinearGradient(0,AX-AMP,0,AX);
+    gL.addColorStop(0,'rgba(100,185,255,0.35)'); gL.addColorStop(1,'rgba(40,90,200,0.02)');
+    ctx.fillStyle=gL; ctx.fill();
+
+    // Negative lobe fill (below axis, right of center)
+    ctx.beginPath(); ctx.moveTo(0,AX);
+    for(let px=0;px<W;px++) ctx.lineTo(px, psiU[px]<0 ? AX-psiU[px]*AMP*0.88 : AX);
+    ctx.lineTo(W-1,AX); ctx.closePath();
+    const gR=ctx.createLinearGradient(0,AX,0,AX+AMP);
+    gR.addColorStop(0,'rgba(220,80,90,0.35)'); gR.addColorStop(1,'rgba(120,20,30,0.02)');
+    ctx.fillStyle=gR; ctx.fill();
+
+    // ψu positive lobe (blue, left half)
+    ctx.strokeStyle='#7eb8f7'; ctx.lineWidth=2.4; ctx.beginPath();
+    for(let px=0;px<=mid;px++){const y=AX-psiU[px]*AMP*0.90;px===0?ctx.moveTo(px,y):ctx.lineTo(px,y);}
+    ctx.stroke();
+
+    // ψu negative lobe (red, right half)
+    ctx.strokeStyle='#e06c75'; ctx.beginPath();
+    for(let px=mid;px<W;px++){const y=AX-psiU[px]*AMP*0.90;px===mid?ctx.moveTo(px,y):ctx.lineTo(px,y);}
+    ctx.stroke();
+
+    // Molecular axis
+    ctx.strokeStyle='#2a3a5a'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(0,AX); ctx.lineTo(W,AX); ctx.stroke();
+
+    // Nodal plane (dashed vertical)
+    ctx.strokeStyle='rgba(230,108,117,0.85)'; ctx.lineWidth=1.6;
+    ctx.setLineDash([5,3]);
+    ctx.beginPath(); ctx.moveTo(W/2,AX-AMP*1.10); ctx.lineTo(W/2,AX+AMP*1.10); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='#e06c75'; ctx.font='9px Segoe UI'; ctx.textAlign='center';
+    ctx.fillText('nodal plane  \u03c8 = 0', W/2, AX-AMP*1.10-5);
+
+    // Protons
+    [xA,xB].forEach(px=>{
+      if(px<4||px>W-4) return;
+      ctx.beginPath(); ctx.arc(px,AX,6,0,Math.PI*2);
+      const g=ctx.createRadialGradient(px,AX,1,px,AX,6);
+      g.addColorStop(0,'#fff'); g.addColorStop(1,'#ffc070');
+      ctx.fillStyle=g; ctx.fill(); ctx.strokeStyle='#cc7733'; ctx.lineWidth=1; ctx.stroke();
+    });
+    ctx.fillStyle='#ffc070'; ctx.font='10px Segoe UI'; ctx.textAlign='center';
+    if(xA>4)   ctx.fillText('H\u207a',xA,AX+18);
+    if(xB<W-4) ctx.fillText('H\u207a',xB,AX+18);
+
+    // Sign labels
+    ctx.font='bold 15px Segoe UI'; ctx.textAlign='center';
+    ctx.fillStyle='#7eb8f7'; ctx.fillText('+',xA,AX-AMP*0.58);
+    ctx.fillStyle='#e06c75'; ctx.fillText('\u2212',xB,AX+AMP*0.58);
+
+    // Top formula
+    ctx.fillStyle='#e06c75'; ctx.font='bold 12px Segoe UI'; ctx.textAlign='center';
+    ctx.fillText('\u03c8u = \u03c6A \u2212 \u03c6B   (2p\u03c3u antibonding)', W/2, 13);
+
+    t+=1; rafIds[4]=requestAnimationFrame(frame);
+  }
+  rafIds[4]=true; frame();
+};
+
+// ---- Slide 5: Potential energy curves + nuclear wavepacket ----
+slideOnShow[5] = function () {
+  const cv = initCanvas('crv-c', 320);
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  const PL=68, PR=22, PT=24, PB=46;
+  const PW = W-PL-PR, PH = H-PT-PB;
+  const R0=0.4, R1=10.0, V0=-0.14, V1=0.24;
+  const rx = r => PL + (r-R0)/(R1-R0) * PW;
+  const vy = v => PT + PH - (v-V0)/(V1-V0) * PH;
+
+  const De=0.103, Re=2.0, ae=0.72;
+  const Vg = R => { const x = Math.exp(-ae*(R-Re)); return De*(1-x)*(1-x) - De; };
+  const Vu = R => 0.15*Math.exp(-0.55*(R-0.8)) - 0.02;
+
+  const vibs = [];
+  for (let v=0; v<=12; v++) {
+    const E = -De + 0.01058*(v+0.5) - 0.000302*(v+0.5)**2;
+    if (E < -0.001) vibs.push(E);
+  }
+
+  const wpR = t2 => Re - 0.60 * Math.cos(t2 * 0.09);
+
+  function polyline(pts, col, lw) {
+    ctx.beginPath(); ctx.strokeStyle = col; ctx.lineWidth = lw;
+    pts.forEach((p, i) => i === 0 ? ctx.moveTo(p[0],p[1]) : ctx.lineTo(p[0],p[1]));
+    ctx.stroke();
+  }
+
+  let t = 0;
+  function frame() {
+    if (!(5 in rafIds)) return;
+    ctx.fillStyle = '#090910'; ctx.fillRect(0, 0, W, H);
+
+    ctx.strokeStyle = '#14141e'; ctx.lineWidth = 0.5;
+    for (let v=-0.10; v<=0.22; v+=0.05) { ctx.beginPath(); ctx.moveTo(PL,vy(v)); ctx.lineTo(W-PR,vy(v)); ctx.stroke(); }
+    for (let r=1; r<=10; r+=1)           { ctx.beginPath(); ctx.moveTo(rx(r),PT); ctx.lineTo(rx(r),H-PB); ctx.stroke(); }
+
+    ctx.strokeStyle = '#2a2a40'; ctx.lineWidth = 1; ctx.setLineDash([4,4]);
+    ctx.beginPath(); ctx.moveTo(PL,vy(0)); ctx.lineTo(W-PR,vy(0)); ctx.stroke(); ctx.setLineDash([]);
+
+    const gp=[], up=[];
+    for (let r=0.55; r<=10; r+=0.04) {
+      const vg=Vg(r), vu=Vu(r);
+      if (vg>V0 && vg<V1) gp.push([rx(r), vy(vg)]);
+      if (vu>V0 && vu<V1) up.push([rx(r), vy(vu)]);
+    }
+    polyline(gp, '#7eb8f7', 2.5);
+    polyline(up, '#e06c75', 2.5);
+
+    ctx.strokeStyle = 'rgba(126,184,247,0.28)'; ctx.lineWidth = 1;
+    vibs.forEach(E => {
+      let r1=Re, r2=Re;
+      for (let r=0.8;  r<Re;  r+=0.04) if (Vg(r)<=E) { r1=r; break; }
+      for (let r=Re;   r<9.5; r+=0.04) if (Vg(r)>=E) { r2=r; break; }
+      ctx.beginPath(); ctx.moveTo(rx(r1),vy(E)); ctx.lineTo(rx(r2),vy(E)); ctx.stroke();
+    });
+
+    const Rwp = wpR(t);
+    const wx  = rx(Rwp), wy = vy(Vg(Rwp));
+    const gr  = ctx.createRadialGradient(wx,wy,0, wx,wy,24);
+    gr.addColorStop(0,   'rgba(168,216,168,0.92)');
+    gr.addColorStop(0.45,'rgba(168,216,168,0.50)');
+    gr.addColorStop(1,   'rgba(168,216,168,0)');
+    ctx.beginPath(); ctx.arc(wx,wy,24,0,Math.PI*2); ctx.fillStyle=gr; ctx.fill();
+
+    const fcX=rx(1.4), fcY0=vy(Vg(1.4)), fcY1=vy(Vu(1.4));
+    ctx.strokeStyle='#ffff60'; ctx.lineWidth=1.4; ctx.setLineDash([3,3]);
+    ctx.beginPath(); ctx.moveTo(fcX,fcY0-5); ctx.lineTo(fcX,fcY1+8); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle='#ffff60'; ctx.font='10px Segoe UI'; ctx.textAlign='left';
+    ctx.fillText('FC pump', fcX+5, (fcY0+fcY1)/2+4);
+
+    ctx.strokeStyle='#3a4a6a'; ctx.lineWidth=1.3;
+    ctx.beginPath(); ctx.moveTo(PL,PT); ctx.lineTo(PL,H-PB); ctx.lineTo(W-PR,H-PB); ctx.stroke();
+
+    ctx.fillStyle='#556'; ctx.font='11px Segoe UI'; ctx.textAlign='center';
+    for (let r=2; r<=10; r+=2) ctx.fillText(r, rx(r), H-PB+14);
+    ctx.textAlign='right';
+    [-0.10, 0.00, 0.10, 0.20].forEach(v => ctx.fillText(v.toFixed(2), PL-5, vy(v)+4));
+
+    ctx.fillStyle='#aab'; ctx.textAlign='center';
+    ctx.fillText('Internuclear distance R (a.u.)', W/2, H-4);
+    ctx.save(); ctx.translate(13, H/2); ctx.rotate(-Math.PI/2);
+    ctx.fillText('Potential energy V (a.u.)', 0, 0); ctx.restore();
+
+    ctx.font='bold 11px Segoe UI'; ctx.textAlign='left';
+    ctx.fillStyle='#7eb8f7'; ctx.fillText('1s\u03c3\u2092  (gerade, bound)',    rx(5.5), vy(Vg(5.5)+0.022));
+    ctx.fillStyle='#e06c75'; ctx.fillText('2p\u03c3\u1d64  (ungerade, repulsive)', rx(4.8), vy(Vu(4.8)-0.022));
+
+    ctx.beginPath(); ctx.arc(rx(Re), vy(Vg(Re)), 5, 0, Math.PI*2);
+    ctx.fillStyle='rgba(126,184,247,0.7)'; ctx.fill();
+    ctx.fillStyle='#7eb8f7'; ctx.font='10px Segoe UI'; ctx.textAlign='center';
+    ctx.fillText('R\u2091 = 2.0 a.u.', rx(Re), vy(Vg(Re))+16);
+
+    t += 1;
+    rafIds[5] = requestAnimationFrame(frame);
+  }
+  rafIds[5] = true;
+  frame();
+};
+
+// ---- Slide 11: Laser field E(t) with interactive CEP and cycle sliders ----
+slideOnShow[11] = function () {
+  const cv  = initCanvas('las-c', 200);
+  if (!cv) return;
+  const ctx  = cv.getContext('2d');
+  const sl   = document.getElementById('cep-sl');
+  const slc  = document.getElementById('cyc-sl');
+  const vbC  = document.getElementById('cep-val');
+  const vbN  = document.getElementById('cyc-val');
+
+  function draw() {
+    const W = cv.width, H = cv.height;
+    const cep = sl.value / 100;
+    const N   = parseInt(slc.value);
+    const om  = 0.10, E0 = 1.0;
+    const T   = 2 * Math.PI / om;
+    const t0  = N * T / 2;
+    const alp = 2 * Math.log(2) * om * om / (4 * Math.PI * Math.PI * N * N);
+    const tMin=0, tMax=N*T;
+    const tx = t => 20 + (t-tMin)/(tMax-tMin) * (W-40);
+    const ey = e => H/2 - e * (H/2 - 14);
+    const Ef  = t => E0 * Math.cos(om*(t-t0)+cep) * Math.exp(-alp*(t-t0)**2);
+    const env = t => E0 * Math.exp(-alp*(t-t0)**2);
+    const S = 600;
+    ctx.fillStyle='#090910'; ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle='#1e1e2e'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(20,H/2); ctx.lineTo(W-20,H/2); ctx.stroke();
+    ctx.beginPath();
+    for (let i=0;i<=S;i++) { const t=tMin+i/S*(tMax-tMin); i===0?ctx.moveTo(tx(t),ey(env(t))):ctx.lineTo(tx(t),ey(env(t))); }
+    for (let i=S;i>=0;i--) { const t=tMin+i/S*(tMax-tMin); ctx.lineTo(tx(t),ey(-env(t))); }
+    ctx.closePath(); ctx.fillStyle='rgba(247,197,159,0.07)'; ctx.fill();
+    ctx.strokeStyle='rgba(247,197,159,0.35)'; ctx.lineWidth=1; ctx.setLineDash([4,3]);
+    ctx.beginPath(); for(let i=0;i<=S;i++){const t=tMin+i/S*(tMax-tMin);i===0?ctx.moveTo(tx(t),ey(env(t))):ctx.lineTo(tx(t),ey(env(t)));} ctx.stroke();
+    ctx.beginPath(); for(let i=0;i<=S;i++){const t=tMin+i/S*(tMax-tMin);i===0?ctx.moveTo(tx(t),ey(-env(t))):ctx.lineTo(tx(t),ey(-env(t)));} ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle='#7eb8f7'; ctx.lineWidth=1.6;
+    ctx.beginPath(); for(let i=0;i<=S;i++){const t=tMin+i/S*(tMax-tMin);i===0?ctx.moveTo(tx(t),ey(Ef(t))):ctx.lineTo(tx(t),ey(Ef(t)));} ctx.stroke();
+    ctx.fillStyle='#7eb8f7'; ctx.font='11px Segoe UI'; ctx.textAlign='left'; ctx.fillText('E(t)', 24, 18);
+    ctx.fillStyle='#f7c59f'; ctx.fillText('\u00b1 envelope', 24, H-10);
+    vbC.textContent = (cep/Math.PI).toFixed(2) + ' \u03c0';
+    vbN.textContent = N;
+  }
+
+  sl.oninput  = draw;
+  slc.oninput = draw;
+  draw();
+};
+
+// ============================================================
+//  Navigation function (defined AFTER slideOnShow)
+// ============================================================
+function go(n) {
+  n = Math.max(0, Math.min(n, total - 1));
+  slides[cur].classList.remove('active');
+  chItems[cur].classList.remove('active');
+  stopAll();
+  cur = n;
+  slides[cur].classList.add('active');
+  chItems[cur].classList.add('active');
+  chItems[cur].scrollIntoView({block:'nearest'});
+  document.getElementById('content').scrollTop = 0;
+  document.getElementById('nav-counter').textContent = (cur+1) + ' / ' + total;
+  document.getElementById('nav-title').textContent   = slides[cur].dataset.title || '';
+  document.getElementById('btn-prev').disabled = (cur === 0);
+  document.getElementById('btn-next').disabled = (cur === total - 1);
+  document.getElementById('progress-fill').style.width = ((cur/(total-1))*100) + '%';
+  if (slideOnShow[cur]) {
+    const _n = cur;
+    setTimeout(() => { slideOnShow[_n](); }, 60);
+  }
+}
+
+document.addEventListener('keydown', e => {
+  if (document.body.classList.contains('edit-mode')) return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(cur+1);
+  if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   go(cur-1);
+});
+
+let editOn = false;
+const EDIT_SELS = '.slide p, .slide li, .slide h1, .slide h2, .slide h3, .slide td, .slide th, .slide .explain, .slide .sec-sub, .slide pre';
+
+function toggleEdit() {
+  editOn = !editOn;
+  const btn = document.getElementById('btn-edit');
+  document.body.classList.toggle('edit-mode', editOn);
+  btn.classList.toggle('edit-on', editOn);
+
+  if (editOn) {
+    btn.textContent = 'Done';
+    document.querySelectorAll(EDIT_SELS).forEach(el => { el.contentEditable = 'true'; });
+  } else {
+    btn.textContent = 'Saving...';
+    btn.disabled = true;
+    document.querySelectorAll(EDIT_SELS).forEach(el => { el.contentEditable = 'false'; });
+    saveHTML().then(() => {
+      btn.textContent = 'Edit';
+      btn.disabled = false;
+    }).catch(err => {
+      btn.textContent = 'Edit';
+      btn.disabled = false;
+      if (err.name !== 'AbortError') alert('Save failed: ' + err.message);
+    });
+  }
+}
+
+async function saveHTML() {
+  const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  const blob = new Blob([html], { type: 'text/html' });
+
+  if (window.showSaveFilePicker) {
+    const fh = await window.showSaveFilePicker({
+      suggestedName: 'wg4_theory.html',
+      types: [{ description: 'HTML file', accept: { 'text/html': ['.html'] } }]
+    });
+    const writable = await fh.createWritable();
+    await writable.write(blob);
+    await writable.close();
+  } else {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'wg4_theory.html';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+}
+
+// ============================================================
+//  Start on slide 0 (AFTER everything is defined)
+// ============================================================
+go(0);
+
+</script>
+</body>
+</html>

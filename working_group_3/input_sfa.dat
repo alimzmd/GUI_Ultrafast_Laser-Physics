@@ -1,0 +1,10 @@
+0.1568		% laser frequency
+0.2016		% peak laser electric field strength
+0.79		% ionization potential
+-400		% minimum pz grid index
+400		% maximum pz grid index
+-200		% minimum pr grid index
+200		% maximum pr grid index
+0.00500		% spacing of momentum grid
+-0.76		% pz for selected trajectory (sfa2.for)
+0.1		% pr for selected trajectory (sfa2.for)

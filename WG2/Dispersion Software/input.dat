@@ -1,0 +1,8 @@
+1200.0		% stretcher grating, lines/mm
+1200.0		% compressor grating, lines/mm
+22.0		% angle of incidence, stretcher grating, degrees
+22.0		% angle of incidence, compressor grating -- fit parameter
+50.0	 	% distance between stretcher gratings, cm
+50.0		% distance between compressor gratings -- fit parameter
+18		% total number of passes
+13		% number of passes for which pulse shape should be exported

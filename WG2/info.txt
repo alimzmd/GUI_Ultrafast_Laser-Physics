@@ -1,0 +1,81 @@
+========================================================
+  Working Group 2 — Dispersion Compensation in a
+  Femtosecond CPA Laser
+  Ultrafast Laser Science Course
+========================================================
+
+QUICK START
+-----------
+1. Double-click  requirements.bat  to install dependencies (first time only).
+2. Double-click  run.bat  to launch the GUI.
+
+   run.bat will also auto-detect missing packages and call
+   requirements.bat for you if needed.
+
+   Requires: Python 3 (from python.org, with "Add to PATH" checked).
+
+
+DIRECTORY STRUCTURE
+-------------------
+Working Group 2/
+|
++-- run.bat                  <- Launch the GUI (double-click this)
++-- requirements.bat         <- Check & install dependencies (run once)
++-- info.txt                 <- This file
++-- w2.txt                   <- Lecture transcript
+|
++-- app/
+|   +-- gui.py               <- Main GUI application (PyQt6)
+|   +-- requirements.txt     <- Python package list
+|
++-- Dispersion Software/
+|   +-- dispersion.for       <- Compressor optimization (Powell minimization)
+|   +-- pulse.for            <- Pulse reconstruction via FFT
+|   +-- input.dat            <- Input parameters for dispersion.for
+|   +-- results.dat          <- Optimized parameters (output)
+|   +-- pulse.dat            <- Reconstructed pulse shape (output)
+|   +-- phase.dat            <- Spectral phase (output)
+|
++-- Amplification Software/
+|   +-- amp.for              <- Frantz-Nodvik amplification model
+|   +-- amp_filter.for       <- Amplification with spectral filtering
+|   +-- ampinput.dat         <- Input parameters for amp.for
+|   +-- summary.dat          <- Amplifier summary (output)
+|   +-- intens.dat           <- Spectral evolution per pass (output)
+|
++-- output/                  <- Reserved for additional output
+
+
+WHAT THE GUI DOES
+-----------------
+This GUI wraps three Fortran 77 programs that simulate a Chirped Pulse
+Amplification (CPA) laser system:
+
+  1. dispersion.for  — Optimizes compressor grating angle and separation
+                        to cancel GDD and TOD from all optical elements
+  2. pulse.for       — Reconstructs the compressed pulse shape via FFT
+  3. amp.for         — Simulates multi-pass Ti:Sapphire amplification
+                        using the Frantz-Nodvik gain saturation model
+
+The GUI lets you set parameters, compile and run each program, and
+view results as interactive plots — all from one interface.
+
+
+COMPILER REQUIREMENT
+--------------------
+The Fortran compiler g77.exe must be at:  C:\MinGW\bin\g77.exe
+
+Without the compiler you can still view pre-computed output files
+that are already in the Dispersion/Amplification folders.
+
+
+TROUBLESHOOTING
+---------------
+* GUI won't start:  Run requirements.bat first to install dependencies.
+    Or manually:  py -3 -m pip install pyqt6 matplotlib numpy
+
+* Compiler not found:  Install MinGW to C:\MinGW\ (ask your instructor
+  for the installer).
+
+* Plots are empty:  Click the appropriate "Run" button first,
+  or "Load Output" to read existing .dat files.
